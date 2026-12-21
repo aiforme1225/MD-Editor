@@ -5,6 +5,7 @@
   用瀏覽器原生的 <dialog>（showModal）：焦點留在視窗內、Esc 或點遮罩關閉（和快捷鍵一覽相同）。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { ChevronDown, ChevronUp, GripVertical, Plus, X } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import {
@@ -53,7 +54,7 @@
   });
 
   function itemName(id: string): string {
-    return id === DIVIDER ? '分組線' : (TOOLS[id]?.label ?? id);
+    return id === DIVIDER ? t('分組線') : (TOOLS[id]?.label ?? id);
   }
 
   function move(from: number, to: number) {
@@ -61,7 +62,7 @@
     if (id === undefined) return;
     onchange(moveToolbarItem(layout, from, to));
     confirmingReset = false;
-    announcement = `${itemName(id)}移到第 ${to + 1} 個`;
+    announcement = t('{0}移到第 {1} 個', itemName(id), to + 1);
   }
 
   /** 依手指或滑鼠的高度，算出放開後會插入的位置：超過哪一列的中線就排在它後面 */
@@ -134,7 +135,7 @@
     }
     confirmingReset = false;
     onchange(defaultToolbarLayout(device));
-    announcement = '已還原預設的工具列';
+    announcement = t('已還原預設的工具列');
   }
 
   onMount(() => {
@@ -160,8 +161,8 @@
   }}
 >
   <header>
-    <h2 id="toolbar-customizer-title">自訂格式工具列（{device === 'mobile' ? '手機版' : '電腦版'}）</h2>
-    <button type="button" class="icon" aria-label="關閉" title="關閉（Esc）" onclick={onclose}>
+    <h2 id="toolbar-customizer-title">{t('自訂格式工具列（{0}）', device === 'mobile' ? t('手機版') : t('電腦版'))}</h2>
+    <button type="button" class="icon" aria-label={t('關閉')} title={t('關閉（Esc）')} onclick={onclose}>
       <X size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>
   </header>
@@ -175,13 +176,12 @@
         <span class="preview-tool"><Icon size={18} strokeWidth={1.75} /></span>
       {/each}
     {:else}
-      <span class="preview-empty">所有按鈕都隱藏了</span>
+      <span class="preview-empty">{t('所有按鈕都隱藏了')}</span>
     {/each}
   </div>
 
   <p class="hint">
-    拖曳 <GripVertical size={14} strokeWidth={1.75} aria-hidden="true" class="inline-icon" /> 調整順序，取消勾選就不顯示。
-    分組線之間的按鈕是一組。{device === 'mobile' ? '「收起鍵盤」固定在最右邊。' : '「隱藏工具列」固定在最右邊。'}
+    {t('拖曳')} <GripVertical size={14} strokeWidth={1.75} aria-hidden="true" class="inline-icon" /> {t('調整順序，取消勾選就不顯示。 分組線之間的按鈕是一組。{0}', device === 'mobile' ? t('「收起鍵盤」固定在最右邊。') : t('「隱藏工具列」固定在最右邊。'))}
   </p>
 
   <ol bind:this={list} class="rows" class:dragging={dragFrom !== null}>
@@ -198,7 +198,7 @@
         <span
           class="grip"
           role="presentation"
-          title="拖曳調整順序"
+          title={t('拖曳調整順序')}
           onpointerdown={(event) => startDrag(event, index)}
         >
           <GripVertical size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -213,18 +213,18 @@
           </label>
         {:else}
           <span class="item divider-item">
-            <span class="name">分組線</span>
+            <span class="name">{t('分組線')}</span>
             <span class="rule" aria-hidden="true"></span>
           </span>
-          <button type="button" class="icon" aria-label="刪除這條分組線" title="刪除這條分組線" onclick={() => onchange(removeToolbarDivider(layout, index))}>
+          <button type="button" class="icon" aria-label={t('刪除這條分組線')} title={t('刪除這條分組線')} onclick={() => onchange(removeToolbarDivider(layout, index))}>
             <X size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
         {/if}
 
-        <button type="button" class="icon" aria-label="{itemName(row.id)}上移" title="上移" disabled={index === 0} onclick={() => move(index, index - 1)}>
+        <button type="button" class="icon" aria-label={t('{0}上移', itemName(row.id))} title={t('上移')} disabled={index === 0} onclick={() => move(index, index - 1)}>
           <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
-        <button type="button" class="icon" aria-label="{itemName(row.id)}下移" title="下移" disabled={index === rows.length - 1} onclick={() => move(index, index + 1)}>
+        <button type="button" class="icon" aria-label={t('{0}下移', itemName(row.id))} title={t('下移')} disabled={index === rows.length - 1} onclick={() => move(index, index + 1)}>
           <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </li>
@@ -240,12 +240,12 @@
         list?.scrollTo({ top: 0 });
       }}
     >
-      <Plus size={16} strokeWidth={1.75} aria-hidden="true" />新增分組線
+      <Plus size={16} strokeWidth={1.75} aria-hidden="true" />{t('新增分組線')}
     </button>
     <button type="button" class="text" class:confirm={confirmingReset} disabled={isDefault} onclick={reset} onblur={() => (confirmingReset = false)}>
-      {confirmingReset ? '確定還原？' : '還原預設'}
+      {confirmingReset ? t('確定還原？') : t('還原預設')}
     </button>
-    <button type="button" class="text primary" onclick={onclose}>完成</button>
+    <button type="button" class="text primary" onclick={onclose}>{t('完成')}</button>
   </footer>
 
   <div class="sr-only" aria-live="polite">{announcement}</div>

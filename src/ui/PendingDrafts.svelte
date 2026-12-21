@@ -5,6 +5,7 @@
   「捨棄」只刪除這台電腦上的草稿，不會動到 Drive 上的檔案。
 -->
 <script lang="ts">
+  import { dateLocale, t } from '../i18n';
   import { History } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { openUrl } from '../drive/state';
@@ -32,19 +33,19 @@
       drafts = drafts.filter((draft) => draft.fileId !== fileId);
       failed = '';
     } catch (error) {
-      failed = `無法捨棄：${error instanceof Error ? error.message : String(error)}`;
+      failed = t('無法捨棄：{0}', error instanceof Error ? error.message : String(error));
     } finally {
       confirming = null;
     }
   }
 
   function formatDateTime(time: number): string {
-    return new Date(time).toLocaleString('zh-TW', {
+    return new Date(time).toLocaleString(dateLocale(), {
       month: 'numeric',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-      hour12: false,
+      hourCycle: 'h23',
     });
   }
 </script>
@@ -53,17 +54,17 @@
   <section class="pending" aria-labelledby="pending-title">
     <h2 id="pending-title">
       <History size={16} aria-hidden="true" />
-      有 {drafts.length} 篇筆記的修改尚未上傳
+      {t('有 {0} 篇筆記的修改尚未上傳', drafts.length)}
     </h2>
-    <p class="hint">這些修改存在這台電腦上。開啟後可以選擇存回 Drive 或捨棄。</p>
+    <p class="hint">{t('這些修改存在這台電腦上。開啟後可以選擇存回 Drive 或捨棄。')}</p>
     <ul>
       {#each drafts as draft (draft.fileId)}
         <li>
-          <span class="name" title={draft.name}>{draft.name || '（未命名）'}{draft.newNote ? '（新筆記，尚未建立）' : ''}</span>
+          <span class="name" title={draft.name}>{draft.name || t('（未命名）')}{draft.newNote ? t('（新筆記，尚未建立）') : ''}</span>
           <span class="time">{formatDateTime(draft.updatedAt)}</span>
-          <a class="text-button" href={draft.newNote ? newNoteUrl(draft.newNote, draft.userId) : openUrl(draft)}>開啟</a>
+          <a class="text-button" href={draft.newNote ? newNoteUrl(draft.newNote, draft.userId) : openUrl(draft)}>{t('開啟')}</a>
           <button type="button" class="text-button" onclick={() => discard(draft.fileId)}>
-            {confirming === draft.fileId ? '確定捨棄？' : '捨棄'}
+            {confirming === draft.fileId ? t('確定捨棄？') : t('捨棄')}
           </button>
         </li>
       {/each}

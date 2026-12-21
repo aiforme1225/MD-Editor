@@ -7,6 +7,7 @@
  * 公用電腦模式（N-SEC-8）只記在記憶體（記錄裡有筆記路徑），關掉分頁就沒了。
  * 記錄失敗不影響存檔（記錄只是輔助，不能擋住使用者的工作）。
  */
+import { t } from '../i18n';
 import type { DBSchema, IDBPDatabase } from 'idb';
 import { LazyDb } from './lazy-db';
 
@@ -18,10 +19,10 @@ export const OPLOG_KEEP_DAYS = 90;
 export type OpAction = 'update' | 'create-note' | 'upload' | 'create-folder';
 
 export const ACTION_LABEL: Record<OpAction, string> = {
-  update: '修改內容',
-  'create-note': '建立筆記',
-  upload: '上傳附件',
-  'create-folder': '建立資料夾',
+  update: t('修改內容'),
+  'create-note': t('建立筆記'),
+  upload: t('上傳附件'),
+  'create-folder': t('建立資料夾'),
 };
 
 export interface OpEntry {
@@ -103,7 +104,7 @@ export class MemoryOpLog implements OpLog {
   }
 
   async list(limit = 200): Promise<OpEntry[]> {
-    if (this.stopped) throw new Error('已登出並清除本機資料');
+    if (this.stopped) throw new Error(t('已登出並清除本機資料'));
     return [...this.entries].sort((a, b) => b.at - a.at).slice(0, limit);
   }
 
@@ -128,9 +129,9 @@ export const opLog: IndexedDbOpLog | MemoryOpLog = publicComputer() ? new Memory
 
 /** 大小變化的文字：「+120 位元組」「-3 位元組」「1.2 KB」 */
 export function sizeChange(entry: Pick<OpEntry, 'before' | 'after'>): string {
-  const format = (bytes: number) => (Math.abs(bytes) >= 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${bytes} 位元組`);
+  const format = (bytes: number) => (Math.abs(bytes) >= 1024 ? `${(bytes / 1024).toFixed(1)} KB` : t('{0} 位元組', bytes));
   if (entry.after === null) return '';
   if (entry.before === null) return format(entry.after);
   const diff = entry.after - entry.before;
-  return diff === 0 ? '大小不變' : `${diff > 0 ? '+' : '-'}${format(Math.abs(diff))}`;
+  return diff === 0 ? t('大小不變') : `${diff > 0 ? '+' : '-'}${format(Math.abs(diff))}`;
 }

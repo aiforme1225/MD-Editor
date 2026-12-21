@@ -10,6 +10,7 @@
  *
  * 區塊公式與 Mermaid 會取代好幾行，CodeMirror 規定這種裝飾要由 StateField 提供，所以整份文件一起計算。
  */
+import { t } from '../i18n';
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language';
 import { type EditorState, type Range, StateField } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
@@ -88,20 +89,20 @@ class MermaidWidget extends WidgetType {
   toDOM(view: EditorView): HTMLElement {
     const box = document.createElement('div');
     box.className = 'cm-mermaid';
-    box.textContent = '正在畫出圖表…';
+    box.textContent = t('正在畫出圖表…');
     Promise.all([loadMermaid(), loadPurify()])
       .then(async ([mermaid, purify]) => {
         const { svg } = await mermaid.render(`md-editor-mermaid-${++mermaidCounter}`, this.code);
         // 再過濾一次（N-SEC-5）：只留下 SVG，不留任何腳本或事件
         const clean = purify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true }, RETURN_DOM_FRAGMENT: true });
         // 過濾後可能什麼都不剩（回傳 null）：當成畫不出來，不要留下空白
-        if (!clean) throw new Error('過濾後沒有內容');
+        if (!clean) throw new Error(t('過濾後沒有內容'));
         box.textContent = '';
         box.append(clean);
         view.requestMeasure();
       })
       .catch((error: unknown) => {
-        box.textContent = `圖表語法有誤，無法畫出：${error instanceof Error ? error.message.split('\n')[0] : ''}`;
+        box.textContent = t('圖表語法有誤，無法畫出：{0}', error instanceof Error ? error.message.split('\n')[0] : '');
         box.classList.add('cm-mermaid-error');
         view.requestMeasure();
       });

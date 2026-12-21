@@ -5,6 +5,7 @@
  *   之後的讀寫一律失敗，避免還在背景工作的程式把資料寫回來
  * 只存在這台電腦的瀏覽器，不在 Vault 建立任何檔案（鐵則 S-2）。
  */
+import { t } from '../i18n';
 import { type DBSchema, type IDBPDatabase, type OpenDBCallbacks, openDB } from 'idb';
 
 export class LazyDb<S extends DBSchema> {
@@ -23,7 +24,7 @@ export class LazyDb<S extends DBSchema> {
   }
 
   open(): Promise<IDBPDatabase<S>> {
-    if (this.stoppedFlag) return Promise.reject(new Error('已登出並清除本機資料'));
+    if (this.stoppedFlag) return Promise.reject(new Error(t('已登出並清除本機資料')));
     this.db ??= openDB<S>(this.name, this.version, { upgrade: this.upgrade });
     // 開啟失敗時下次再試
     this.db.catch(() => (this.db = null));

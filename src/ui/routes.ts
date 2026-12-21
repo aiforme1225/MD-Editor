@@ -9,6 +9,7 @@
  * 查詢參數：`u` 登入帳號提示（Drive 的 userId）、`k` resource key、`h` 要捲動到的標題、`b` 區塊 ID、
  * `l` 要捲動到的行（從 0 起算，從反向連結點過來時）。
  */
+import { t } from '../i18n';
 import { type DriveOpenState, parseDriveCreate, parseDriveState } from '../drive/state';
 
 export interface Jump {
@@ -72,14 +73,14 @@ export function parseRoute(pathname: string, search: string): Route {
   const note = /^\/(?:v\/([^/]+)\/)?f\/([^/]+)$/.exec(pathname);
   if (note) {
     const [, vaultId, fileId] = note;
-    if (!fileId || !ID.test(fileId) || (vaultId && !ID.test(vaultId))) return { kind: 'invalid', reason: '網址中的檔案 ID 格式不正確' };
+    if (!fileId || !ID.test(fileId) || (vaultId && !ID.test(vaultId))) return { kind: 'invalid', reason: t('網址中的檔案 ID 格式不正確') };
     const resourceKey = params.get('k') || null;
     return { kind: 'note', state: { action: 'open', fileId, userId, resourceKey }, vaultId: vaultId ?? null, jump: jumpOf(params) };
   }
   const vaultOnly = /^\/v\/([^/]+)\/?$/.exec(pathname);
   if (vaultOnly) {
     const [, vaultId] = vaultOnly;
-    if (!vaultId || !ID.test(vaultId)) return { kind: 'invalid', reason: '網址中的 vault ID 格式不正確' };
+    if (!vaultId || !ID.test(vaultId)) return { kind: 'invalid', reason: t('網址中的 vault ID 格式不正確') };
     return { kind: 'vault', state: { action: 'open', fileId: '', userId, resourceKey: null }, vaultId };
   }
   const create = /^\/v\/([^/]+)\/new$/.exec(pathname);
@@ -87,7 +88,7 @@ export function parseRoute(pathname: string, search: string): Route {
     const [, vaultId] = create;
     const name = params.get('name') ?? '';
     const folderId = params.get('folder') ?? vaultId ?? '';
-    if (!vaultId || !ID.test(vaultId) || !ID.test(folderId) || !name) return { kind: 'invalid', reason: '新筆記的網址不完整' };
+    if (!vaultId || !ID.test(vaultId) || !ID.test(folderId) || !name) return { kind: 'invalid', reason: t('新筆記的網址不完整') };
     return {
       kind: 'new',
       state: { action: 'open', fileId: '', userId, resourceKey: null },

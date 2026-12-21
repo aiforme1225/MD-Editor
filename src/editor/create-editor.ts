@@ -3,6 +3,7 @@
  * 常用編輯操作（F-ED-7：復原／重做、搜尋與取代、多游標、清單自動延續、Tab 縮排、括號與格式符號配對）、
  * 格式快捷鍵（F-ED-8）、Ctrl+S（F-SAVE-2）、Ctrl+Enter 切換待辦、Ctrl＋點擊開啟連結（F-LINK-2）。
  */
+import { t } from '../i18n';
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { indentUnit } from '@codemirror/language';
@@ -120,24 +121,24 @@ const theme = EditorView.theme({
 
 /** CodeMirror 內建介面文字的繁體中文翻譯（F-UI-11） */
 const phrases = EditorState.phrases.of({
-  Find: '搜尋',
-  Replace: '取代',
-  next: '下一個',
-  previous: '上一個',
-  all: '全部',
-  'match case': '大小寫相符',
-  'by word': '全字相符',
-  regexp: '規則運算式',
-  replace: '取代',
-  'replace all': '全部取代',
-  close: '關閉',
-  'current match': '目前符合項目',
-  'replaced $ matches': '已取代 $ 處',
-  'replaced match on line $': '已取代第 $ 行的符合項目',
-  'on line': '在第',
-  'Go to line': '跳到行號',
-  go: '前往',
-  Completions: '自動完成',
+  Find: t('搜尋'),
+  Replace: t('取代'),
+  next: t('下一個'),
+  previous: t('上一個'),
+  all: t('全部'),
+  'match case': t('大小寫相符'),
+  'by word': t('全字相符'),
+  regexp: t('規則運算式'),
+  replace: t('取代'),
+  'replace all': t('全部取代'),
+  close: t('關閉'),
+  'current match': t('目前符合項目'),
+  'replaced $ matches': t('已取代 $ 處'),
+  'replaced match on line $': t('已取代第 $ 行的符合項目'),
+  'on line': t('在第'),
+  'Go to line': t('跳到行號'),
+  go: t('前往'),
+  Completions: t('自動完成'),
 });
 
 /** 有選取文字時輸入這些符號：包住選取範圍（比照 Obsidian 的自動配對 Markdown 語法） */
@@ -435,7 +436,7 @@ export function createEditor(options: EditorOptions): EditorView {
         // 屬性面板的「在原始碼中編輯」
         editSourceFacet.of(() => options.onToggleMode?.()),
         EditorView.lineWrapping,
-        EditorView.contentAttributes.of({ spellcheck: 'false', 'aria-label': '筆記內容' }),
+        EditorView.contentAttributes.of({ spellcheck: 'false', 'aria-label': t('筆記內容') }),
         EditorView.updateListener.of((update) => {
           if (!update.docChanged) return;
           options.onChange(update.state.doc.toString());

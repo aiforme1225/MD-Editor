@@ -5,6 +5,8 @@
  * 也不修改檔案屬性（鐵則 S-4、S-10、S-16）。tests/safety/ 會檢查程式碼中沒有這類呼叫。
  */
 
+import { t } from '../i18n';
+
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 const META_FIELDS = 'id,name,mimeType,md5Checksum,version,modifiedTime,size,parents';
@@ -138,7 +140,7 @@ export class DriveClient {
   async getStartPageToken(): Promise<string> {
     const res = await this.request('', `${API}/changes/startPageToken?supportsAllDrives=true`);
     const body = (await res.json()) as { startPageToken?: string };
-    if (!body.startPageToken) throw new DriveError('Drive 沒有回傳變更記錄的起點', 500);
+    if (!body.startPageToken) throw new DriveError(t('Drive 沒有回傳變更記錄的起點'), 500);
     return body.startPageToken;
   }
 
@@ -214,7 +216,7 @@ export class DriveClient {
     const res = await fetch(url, { ...init, headers });
     if (!res.ok) {
       const detail = await res.text().catch(() => '');
-      throw new DriveError(`Drive API 回應 ${res.status}${detail ? `：${detail.slice(0, 200)}` : ''}`, res.status);
+      throw new DriveError(t('Drive API 回應 {0}{1}', res.status, detail ? t('：{0}', detail.slice(0, 200)) : ''), res.status);
     }
     return res;
   }

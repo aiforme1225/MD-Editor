@@ -7,6 +7,7 @@
  *
  * 即時預覽時 frontmatter 這一段不能直接打字：游標不會停在裡面，打字也不會改到它，避免不小心把屬性改壞。
  */
+import { t } from '../i18n';
 import { EditorState, type Extension, Facet, StateField, type Transaction } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
 import { readFrontmatter } from '../index/parse';
@@ -97,19 +98,19 @@ class PropertiesWidget extends WidgetType {
     const box = document.createElement('div');
     box.className = 'cm-properties';
     wrap.append(box);
-    box.setAttribute('aria-label', '屬性（唯讀）');
+    box.setAttribute('aria-label', t('屬性（唯讀）'));
     const header = document.createElement('div');
     header.className = 'cm-properties-header';
     const title = document.createElement('span');
-    title.textContent = '屬性';
+    title.textContent = t('屬性');
     const hint = document.createElement('span');
     hint.className = 'cm-properties-hint';
-    hint.textContent = '唯讀';
+    hint.textContent = t('唯讀');
     const edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'cm-properties-edit';
-    edit.textContent = '在原始碼中編輯';
-    edit.title = '切換到原始碼模式，直接修改 YAML 文字（Ctrl+E）';
+    edit.textContent = t('在原始碼中編輯');
+    edit.title = t('切換到原始碼模式，直接修改 YAML 文字（Ctrl+E）');
     edit.addEventListener('mousedown', (event) => event.preventDefault());
     edit.addEventListener('click', () => view.state.facet(editSourceFacet)?.());
     header.append(title, hint, edit);
@@ -130,7 +131,7 @@ class PropertiesWidget extends WidgetType {
       const value = document.createElement('dd');
       if (item.values.length === 0) {
         value.className = 'cm-properties-empty';
-        value.textContent = '（空白）';
+        value.textContent = t('（空白）');
       } else if (item.list || /^(tags?|aliases?|cssclass(es)?)$/i.test(item.key)) {
         for (const text of item.values) {
           const chip = document.createElement('span');

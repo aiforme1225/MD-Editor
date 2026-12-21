@@ -10,6 +10,7 @@
  * - `url`：`url` 與 `title`
  * - 舊版還有 `heading`、`block`（`path`＋`subpath`），一樣當作筆記處理；其他類型（例如 `graph`）列出但不能點
  */
+import { t } from '../i18n';
 import type { DriveClient } from '../drive/client';
 import { stripMd } from './resolve';
 import { findConfigFolder } from './vault';
@@ -63,7 +64,7 @@ function parseItem(raw: unknown, depth: number): Bookmark | null {
     case 'group':
       // 防止壞掉的檔案無限巢狀
       if (depth > 20) return null;
-      return { kind: 'group', title: title ?? '未命名群組', items: parseItems(item.items, depth + 1) };
+      return { kind: 'group', title: title ?? t('未命名群組'), items: parseItems(item.items, depth + 1) };
     case 'search': {
       const query = text(item.query);
       return query ? { kind: 'search', query, title } : null;

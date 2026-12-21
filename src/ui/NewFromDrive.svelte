@@ -5,6 +5,7 @@
   3. 開啟新筆記的頁面：和點擊未建立的筆記連結一樣，開始輸入內容才在 Drive 建立檔案（F-LINK-3，不打字不會留下空白檔案）
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { FilePlus } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import type { Session } from '../auth/google';
@@ -80,7 +81,7 @@
         filePath: plan.folderPath ? `${plan.folderPath}/${plan.name}` : plan.name,
       });
     } catch {
-      problem = '無法讀取這個資料夾，請重新整理再試';
+      problem = t('無法讀取這個資料夾，請重新整理再試');
     } finally {
       busy = false;
     }
@@ -88,29 +89,29 @@
 </script>
 
 <main>
-  <h1>MD-Editor 新筆記</h1>
+  <h1>{t('MD-Editor 新筆記')}</h1>
   {#if phase === 'checking'}
-    <p class="muted">正在確認資料夾…</p>
+    <p class="muted">{t('正在確認資料夾…')}</p>
   {:else if phase === 'outside'}
-    <p role="alert">「{folderName}」不在 Obsidian vault 裡（往上找不到 .obsidian 資料夾）。MD-Editor 只在 vault 裡建立新筆記。</p>
+    <p role="alert">{t('「{0}」不在 Obsidian vault 裡（往上找不到 .obsidian 資料夾）。MD-Editor 只在 vault 裡建立新筆記。', folderName)}</p>
   {:else if phase === 'hidden'}
-    <p role="alert">「{folderName}」是 Obsidian 設定資料夾（.obsidian）或隱藏資料夾，為了不影響 Obsidian，不在這裡建立筆記。</p>
+    <p role="alert">{t('「{0}」是 Obsidian 設定資料夾（.obsidian）或隱藏資料夾，為了不影響 Obsidian，不在這裡建立筆記。', folderName)}</p>
   {:else if phase === 'duplicate'}
-    <p role="alert">{blockedMessage}。</p>
+    <p role="alert">{t('{0}。', blockedMessage)}</p>
   {:else if phase === 'error'}
-    <p role="alert">無法讀取這個資料夾，可能沒有權限，或網路中斷。請重新整理再試。</p>
+    <p role="alert">{t('無法讀取這個資料夾，可能沒有權限，或網路中斷。請重新整理再試。')}</p>
   {:else if vault}
-    <p class="muted">位置：{vault.name}{folderPath ? ` / ${folderPath}` : ''}</p>
+    <p class="muted">{t('位置：{0}{1}', vault.name, folderPath ? ` / ${folderPath}` : '')}</p>
     <form onsubmit={submit}>
-      <label for="note-name">新筆記的名稱</label>
+      <label for="note-name">{t('新筆記的名稱')}</label>
       <div class="row">
-        <input id="note-name" bind:this={input} bind:value={name} placeholder="例如：會議記錄" aria-invalid={problem !== ''} autocomplete="off" />
+        <input id="note-name" bind:this={input} bind:value={name} placeholder={t('例如：會議記錄')} aria-invalid={problem !== ''} autocomplete="off" />
         <button type="submit" disabled={busy || name.trim() === ''}>
-          <FilePlus size={16} strokeWidth={1.75} aria-hidden="true" />建立
+          <FilePlus size={16} strokeWidth={1.75} aria-hidden="true" />{t('建立')}
         </button>
       </div>
       {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
-      <p class="muted">按「建立」後會打開這篇新筆記；開始輸入內容才會在 Drive 建立檔案，沒打字就關掉不會留下空白檔案。</p>
+      <p class="muted">{t('按「建立」後會打開這篇新筆記；開始輸入內容才會在 Drive 建立檔案，沒打字就關掉不會留下空白檔案。')}</p>
     </form>
   {/if}
 </main>

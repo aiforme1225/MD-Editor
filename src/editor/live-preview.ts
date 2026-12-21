@@ -11,6 +11,7 @@
  * 輸入法對策：選字（composition）進行中不重新計算裝飾，只讓既有裝飾跟著文字位移，
  * 選字結束後才更新，避免游標附近的 DOM 在選字時被改動而打斷選字或吃字。
  */
+import { t } from '../i18n';
 import { syntaxTree } from '@codemirror/language';
 import { type EditorState, Facet, type Range } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType } from '@codemirror/view';
@@ -76,7 +77,7 @@ class HorizontalRuleWidget extends WidgetType {
   toDOM(): HTMLElement {
     const hr = document.createElement('span');
     hr.className = 'cm-lp-hr';
-    hr.setAttribute('aria-label', '分隔線');
+    hr.setAttribute('aria-label', t('分隔線'));
     return hr;
   }
 }
@@ -151,7 +152,7 @@ class CheckboxWidget extends WidgetType {
     box.className = 'cm-lp-checkbox';
     box.checked = this.checked;
     box.disabled = this.readOnly;
-    box.setAttribute('aria-label', this.checked ? '已完成的待辦' : '未完成的待辦');
+    box.setAttribute('aria-label', this.checked ? t('已完成的待辦') : t('未完成的待辦'));
     // 不讓編輯器移動游標；勾選狀態由原始碼決定，改完原始碼後重畫
     box.addEventListener('mousedown', (event) => event.preventDefault());
     box.addEventListener('click', (event) => {
@@ -287,7 +288,7 @@ export function computeLivePreview(state: EditorState, ranges: readonly { from: 
             const info = node.node.getChild('CodeInfo');
             const language = info ? state.doc.sliceString(info.from, info.to).toLowerCase() : '';
             if (language === 'dataview' || language === 'dataviewjs') {
-              const widget = new LabelWidget('Dataview 查詢（僅在 Obsidian 中執行）', 'cm-lp-code-label');
+              const widget = new LabelWidget(t('Dataview 查詢（僅在 Obsidian 中執行）'), 'cm-lp-code-label');
               decorations.push(Decoration.widget({ widget, side: 1 }).range(state.doc.lineAt(node.from).to));
             }
             return false;

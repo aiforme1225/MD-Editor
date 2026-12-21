@@ -9,6 +9,7 @@
   資料來自 vault 索引；這個元件本身不呼叫 Drive。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { roving } from './roving';
   import { ChevronRight, ChevronsDownUp, ExternalLink, Eye, EyeOff, FilePlus, FolderPlus } from '@lucide/svelte';
   import { tick } from 'svelte';
@@ -136,23 +137,23 @@
 <div class="tree-pane">
   <div class="pane-header">
     <span class="vault-name" title={vaultName}>{vaultName}</span>
-    <button type="button" class="icon-button" title="在根目錄新增筆記" aria-label="在根目錄新增筆記" onclick={() => startCreate('note', root)}>
+    <button type="button" class="icon-button" title={t('在根目錄新增筆記')} aria-label={t('在根目錄新增筆記')} onclick={() => startCreate('note', root)}>
       <FilePlus size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>
-    <button type="button" class="icon-button" title="在根目錄新增資料夾" aria-label="在根目錄新增資料夾" onclick={() => startCreate('folder', root)}>
+    <button type="button" class="icon-button" title={t('在根目錄新增資料夾')} aria-label={t('在根目錄新增資料夾')} onclick={() => startCreate('folder', root)}>
       <FolderPlus size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>
     <button
       type="button"
       class="icon-button"
       aria-pressed={showAll}
-      title={showAll ? '只顯示筆記與附件' : '顯示所有檔案（含 .canvas、.json 等）'}
-      aria-label={showAll ? '只顯示筆記與附件' : '顯示所有檔案'}
+      title={showAll ? t('只顯示筆記與附件') : t('顯示所有檔案（含 .canvas、.json 等）')}
+      aria-label={showAll ? t('只顯示筆記與附件') : t('顯示所有檔案')}
       onclick={ontoggleshowall}
     >
       {#if showAll}<Eye size={16} strokeWidth={1.75} aria-hidden="true" />{:else}<EyeOff size={16} strokeWidth={1.75} aria-hidden="true" />{/if}
     </button>
-    <button type="button" class="icon-button" title="全部收合" aria-label="全部收合" onclick={oncollapseall}>
+    <button type="button" class="icon-button" title={t('全部收合')} aria-label={t('全部收合')} onclick={oncollapseall}>
       <ChevronsDownUp size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>
   </div>
@@ -176,8 +177,8 @@
         bind:this={nameInput}
         bind:value={draftName}
         disabled={busy}
-        placeholder={creating.kind === 'note' ? '新筆記的名稱' : '新資料夾的名稱'}
-        aria-label={creating.kind === 'note' ? '新筆記的名稱' : '新資料夾的名稱'}
+        placeholder={creating.kind === 'note' ? t('新筆記的名稱') : t('新資料夾的名稱')}
+        aria-label={creating.kind === 'note' ? t('新筆記的名稱') : t('新資料夾的名稱')}
         aria-invalid={createError !== ''}
         onkeydown={onNameKey}
         onblur={() => {
@@ -189,7 +190,7 @@
         <p class="create-error" role="alert">{createError}</p>
       {:else}
         <p class="create-hint">
-          Enter 確定，Esc 取消。{creating.kind === 'note' ? '開始輸入內容後才會在 Drive 建立檔案。' : '確定後會在 Drive 建立這個資料夾。'}
+          {t('Enter 確定，Esc 取消。{0}', creating.kind === 'note' ? t('開始輸入內容後才會在 Drive 建立檔案。') : t('確定後會在 Drive 建立這個資料夾。'))}
         </p>
       {/if}
     </div>
@@ -267,16 +268,16 @@
     use:roving={{ selector: '[role=menuitem]', orientation: 'vertical' }}
   >
     <button type="button" role="menuitem" onclick={() => menu && startCreate('note', menu.folder)}>
-      <FilePlus size={16} strokeWidth={1.75} aria-hidden="true" />在這裡新增筆記
+      <FilePlus size={16} strokeWidth={1.75} aria-hidden="true" />{t('在這裡新增筆記')}
     </button>
     <button type="button" role="menuitem" onclick={() => menu && startCreate('folder', menu.folder)}>
-      <FolderPlus size={16} strokeWidth={1.75} aria-hidden="true" />在這裡新增資料夾
+      <FolderPlus size={16} strokeWidth={1.75} aria-hidden="true" />{t('在這裡新增資料夾')}
     </button>
     <div class="separator" role="separator"></div>
     <a role="menuitem" href={driveUrl(menu.target)} target="_blank" rel="noopener noreferrer" onclick={() => (menu = null)}>
-      <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />在 Google Drive 中顯示
+      <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />{t('在 Google Drive 中顯示')}
     </a>
-    <p class="hint">重新命名、移動、刪除請回 Obsidian 做</p>
+    <p class="hint">{t('重新命名、移動、刪除請回 Obsidian 做')}</p>
   </div>
 {/if}
 

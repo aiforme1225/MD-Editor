@@ -6,6 +6,7 @@
   排序見 switcher.ts；這個元件本身不呼叫 Drive。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { FilePlus, Search } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { folderOf, stripMd, type VaultFile } from '../vault/resolve';
@@ -18,8 +19,8 @@
     onopen,
     oncreate,
     onclose,
-    label = '快速切換',
-    placeholder = '輸入筆記名稱、路徑或別名',
+    label = t('快速切換'),
+    placeholder = t('輸入筆記名稱、路徑或別名'),
   }: {
     files: readonly VaultFile[];
     aliases: readonly { file: VaultFile; alias: string }[];
@@ -109,7 +110,7 @@
       />
     </label>
 
-    <ul bind:this={list} id="switcher-results" role="listbox" aria-label="符合的筆記">
+    <ul bind:this={list} id="switcher-results" role="listbox" aria-label={t('符合的筆記')}>
       {#each items as item, index (switcherKey(item))}
         <li
           id="switcher-item-{index}"
@@ -123,26 +124,26 @@
           }}
         >
           <span class="name">{item.alias ?? stripMd(item.file.name)}</span>
-          <span class="path">{item.alias ? `別名 → ${stripMd(item.file.path)}` : folderOf(item.file.path)}</span>
+          <span class="path">{item.alias ? t('別名 → {0}', stripMd(item.file.path)) : folderOf(item.file.path)}</span>
         </li>
       {/each}
       {#if canCreate}
         <li role="option" aria-selected="true" class="on create" onmousedown={(event) => (event.preventDefault(), choose(0, false))}>
           <FilePlus size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span class="name">建立新筆記「{query.trim()}」</span>
-          <span class="path">開始輸入內容後才會在 Drive 建立</span>
+          <span class="name">{t('建立新筆記「{0}」', query.trim())}</span>
+          <span class="path">{t('開始輸入內容後才會在 Drive 建立')}</span>
         </li>
       {:else if items.length === 0}
-        <li class="empty">這個 vault 還沒有筆記</li>
+        <li class="empty">{t('這個 vault 還沒有筆記')}</li>
       {/if}
     </ul>
     {#if createError}<p class="error" role="alert">{createError}</p>{/if}
 
     <footer>
-      <span><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
-      <span><kbd>Enter</kbd> 開啟</span>
-      <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 在新分頁開啟</span>
-      <span><kbd>Esc</kbd> 關閉</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd> {t('選擇')}</span>
+      <span><kbd>Enter</kbd> {t('開啟')}</span>
+      <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> {t('在新分頁開啟')}</span>
+      <span><kbd>Esc</kbd> {t('關閉')}</span>
     </footer>
   </div>
 </div>

@@ -6,6 +6,7 @@
   打開它的按鈕要在 mousedown 時 stopPropagation（面板開著時），免得「點外面關閉」之後又馬上被打開。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { X } from '@lucide/svelte';
   import { onMount, type Snippet, tick } from 'svelte';
 
@@ -49,7 +50,7 @@
 >
   <header>
     <h2>{label}</h2>
-    <button type="button" class="close" aria-label="關閉" title="關閉" onclick={onclose}>
+    <button type="button" class="close" aria-label={t('關閉')} title={t('關閉')} onclick={onclose}>
       <X size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>
   </header>

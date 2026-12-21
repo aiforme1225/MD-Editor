@@ -6,6 +6,7 @@
  * - 檔案清單：只列出 vault 根目錄之下（鐵則 S-24），略過 `.` 開頭的資料夾（`.obsidian`、`.trash` 等）
  * 全部都是唯讀操作（鐵則 S-5）。
  */
+import { t } from '../i18n';
 import { type DriveClient, type FileMeta, FOLDER_MIME } from '../drive/client';
 import {
   checkFileName,
@@ -77,7 +78,7 @@ export class VaultLookupError extends Error {
     readonly insideObsidian: boolean,
     cause: unknown,
   ) {
-    super('判定 vault 時查詢 Drive 失敗', { cause });
+    super(t('判定 vault 時查詢 Drive 失敗'), { cause });
     this.name = 'VaultLookupError';
   }
 }
@@ -240,7 +241,7 @@ export function planNewNote(
   let folderPath: string;
   if (explicit) {
     const found = findFolderPath(explicit, listing);
-    if (found === null) return { ok: false, message: `資料夾「${explicit}」不存在，請先在 Obsidian 建立` };
+    if (found === null) return { ok: false, message: t('資料夾「{0}」不存在，請先在 Obsidian 建立', explicit) };
     folderPath = found;
   } else if (settings.newFileLocation === 'current') {
     folderPath = folderOf(fromPath);
@@ -265,7 +266,7 @@ function findFolderPath(path: string, listing: VaultListing): string | null {
 
 /** 同名資料夾不能建立的原因（S-18） */
 const duplicateFolderMessage = (path: string) =>
-  `雲端硬碟上有兩個以上名為「${path}」的資料夾，不確定要建在哪一個；請先在雲端硬碟或 Obsidian 整理成一個`;
+  t('雲端硬碟上有兩個以上名為「{0}」的資料夾，不確定要建在哪一個；請先在雲端硬碟或 Obsidian 整理成一個', path);
 
 /** 資料夾（或它的上層）在 Drive 上有同名資料夾時，回傳不能建立的原因 */
 function duplicateFolderProblem(folderPath: string, listing: VaultListing): string | null {
@@ -292,14 +293,14 @@ export async function verifyNoteFolder(
 ): Promise<NoteFolderCheck> {
   // 用「這個資料夾裡的一個假想檔案」往上找，就能同時得到資料夾在 vault 中的路徑
   const info = await findVault(drive, { id: '', name: '新筆記.md', mimeType: 'text/markdown', parents: [folderId] }, options.manualRoots);
-  if (!info) return { ok: false, reason: 'outside', message: '這個資料夾不在 Obsidian vault 裡（往上找不到 .obsidian 資料夾）' };
+  if (!info) return { ok: false, reason: 'outside', message: t('這個資料夾不在 Obsidian vault 裡（往上找不到 .obsidian 資料夾）') };
   if (options.vaultId && info.id !== options.vaultId) {
-    return { ok: false, reason: 'other-vault', message: '這個資料夾不在目前的 vault 裡' };
+    return { ok: false, reason: 'other-vault', message: t('這個資料夾不在目前的 vault 裡') };
   }
   const folderPath = folderOf(info.filePath);
   const parts = folderPath === '' ? [] : folderPath.split('/');
   if (parts.some((part) => part.startsWith('.'))) {
-    return { ok: false, reason: 'hidden', message: '不能在 .obsidian 或隱藏資料夾裡建立筆記' };
+    return { ok: false, reason: 'hidden', message: t('不能在 .obsidian 或隱藏資料夾裡建立筆記') };
   }
   // 由內往外逐層檢查同名資料夾：第 depth 層的路徑是 parts 的前 (parts.length - depth) 段
   let id = folderId;
@@ -325,10 +326,10 @@ export function planNoteIn(folderPath: string, input: string, listing: VaultList
   const name = normalizeName(isMarkdownName(trimmed) ? trimmed : `${trimmed}.md`);
   // 不在 .obsidian 或其他隱藏資料夾裡建立筆記（鐵則 S-1、S-2）
   if (folderPath.split('/').some((part) => part.startsWith('.'))) {
-    return { ok: false, message: '不能在 .obsidian 或隱藏資料夾裡建立筆記' };
+    return { ok: false, message: t('不能在 .obsidian 或隱藏資料夾裡建立筆記') };
   }
   const folderId = listing.folders.get(folderPath);
-  if (!folderId) return { ok: false, message: `找不到資料夾「${folderPath}」` };
+  if (!folderId) return { ok: false, message: t('找不到資料夾「{0}」', folderPath) };
   const duplicated = duplicateFolderProblem(folderPath, listing);
   if (duplicated) return { ok: false, message: duplicated };
   const problem = checkFileName(trimmed === '' ? '' : name);
@@ -346,10 +347,10 @@ export function planNoteIn(folderPath: string, input: string, listing: VaultList
 export function planFolderIn(parentPath: string, input: string, listing: VaultListing): NewNotePlan {
   const name = normalizeName(input.trim());
   if (parentPath.split('/').some((part) => part.startsWith('.'))) {
-    return { ok: false, message: '不能在 .obsidian 或隱藏資料夾裡建立資料夾' };
+    return { ok: false, message: t('不能在 .obsidian 或隱藏資料夾裡建立資料夾') };
   }
   const folderId = listing.folders.get(parentPath);
-  if (!folderId) return { ok: false, message: `找不到資料夾「${parentPath}」` };
+  if (!folderId) return { ok: false, message: t('找不到資料夾「{0}」', parentPath) };
   const duplicated = duplicateFolderProblem(parentPath, listing);
   if (duplicated) return { ok: false, message: duplicated };
   const problem = checkFileName(name);

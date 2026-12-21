@@ -1,5 +1,5 @@
 <!--
-  使用說明頁（/help，2026-11-02 使用者要求）：顯示 repo 根目錄的 `使用說明書.md`。
+  使用說明頁（/help，2026-11-02 使用者要求）：顯示目前語言的說明書（中文是 repo 根目錄的 `使用說明書.md`，其他在 `docs/<語言>/user-guide.md`）。
   - 不用登入就能看（朋友第一次使用前就要讀「第一次使用」），App.svelte 不會因為這個網址轉址登入
   - 說明書只維護一份：建置時用 `?raw` 打包，解析見 help-doc.ts；這裡用 Svelte 逐一建立元素，不經過 innerHTML
   - 寬螢幕：左邊是固定的章節目錄（說明書開頭的目錄清單藏起來）；窄螢幕：照說明書原本的目錄
@@ -7,13 +7,18 @@
   不碰 Drive。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { ArrowLeft, ArrowUp, Info, Lightbulb, OctagonAlert, TriangleAlert } from '@lucide/svelte';
   import { onMount, type Component } from 'svelte';
-  import manual from '../../使用說明書.md?raw';
   import { type Block, CALLOUT_LABELS, type CalloutKind, type Inline, parseHelpDoc } from './help-doc';
+  import LanguageSelect from './LanguageSelect.svelte';
+  import SponsorLink from './SponsorLink.svelte';
 
-  let { navigate }: { navigate: (url: string) => void } = $props();
+  /** manual：目前語言的說明書（Markdown 原文，help-manual.ts 載入） */
+  let { navigate, manual }: { navigate: (url: string) => void; manual: string } = $props();
 
+  // 說明書在這個頁面存在期間不會變（換語言會重新載入頁面），只解析一次
+  // svelte-ignore state_referenced_locally
   const doc = parseHelpDoc(manual);
   /** 側邊目錄目前所在的章（捲動時更新） */
   let current = $state(doc.chapters[0]?.id ?? '');
@@ -28,11 +33,23 @@
     caution: OctagonAlert,
   };
 
+  /**
+   * 找出錨點對應的標題。各語言的標題文字不同，但編號相同：找不到完整的錨點時改用開頭的編號
+   * （例如 App 內的連結 `/help#3`，或在英文介面打開 `/help#3-第一次使用`）。
+   */
+  function findHeading(id: string): HTMLElement | null {
+    const exact = document.getElementById(id);
+    if (exact) return exact;
+    const number = /^\d+/.exec(id)?.[0];
+    const heading = number && doc.blocks.find((block) => block.t === 'heading' && block.id.startsWith(`${number}-`));
+    return heading && heading.t === 'heading' ? document.getElementById(heading.id) : null;
+  }
+
   function scrollToId(id: string, smooth = true) {
-    const target = document.getElementById(id);
+    const target = findHeading(id);
     if (!target) return;
     target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-    history.replaceState(history.state, '', `/help#${encodeURIComponent(id)}`);
+    history.replaceState(history.state, '', `/help#${encodeURIComponent(target.id)}`);
   }
 
   /** 站內錨點：頁內捲動；其他連結交給瀏覽器（站外連結已設 target=_blank） */
@@ -50,7 +67,7 @@
 
   onMount(() => {
     const previousTitle = document.title;
-    document.title = '使用說明 - MD-Editor';
+    document.title = t('使用說明 - MD-Editor');
     // 從帶錨點的網址進來（例如 /help#3-第一次使用）：直接跳到那一節
     if (location.hash) scrollToId(decodeURIComponent(location.hash.slice(1)), false);
 
@@ -86,7 +103,7 @@
 {#snippet blocks(list: Block[])}
   {#each list as block, index (index)}
     {#if block.t === 'heading'}
-      <svelte:element this={`h${Math.min(block.level, 4)}`} id={block.id}>{@render inlines(block.c)}</svelte:element>
+      <svelte:element this={`h${Math.min(block.level, 4)}`} id={block.id} class={block.toc ? 'toc' : undefined}>{@render inlines(block.c)}</svelte:element>
     {:else if block.t === 'p'}
       <p>{@render inlines(block.c)}</p>
     {:else if block.t === 'list'}
@@ -115,7 +132,7 @@
       <hr />
     {:else if block.t === 'table'}
       <!-- 窄螢幕時表格在框內左右捲動，不撐開整頁 -->
-      <div class="table-wrap" role="region" aria-label="表格" tabindex="-1">
+      <div class="table-wrap" role="region" aria-label={t('表格')} tabindex="-1">
         <table>
           <thead>
             <tr>{#each block.head as cell, i (i)}<th>{@render inlines(cell)}</th>{/each}</tr>
@@ -133,15 +150,19 @@
 
 <div class="help">
   <header class="bar">
-    <a class="home" href="/" onclick={goHome}>
-      <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />回首頁
+    <a class="home" href="/" onclick={goHome} aria-label={t('回首頁')}>
+      <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" /><span class="wide">{t('回首頁')}</span>
     </a>
-    <span class="bar-title"><img src="/icons/icon.svg" alt="" width="20" height="20" />使用說明</span>
+    <span class="bar-title"><img src="/icons/icon.svg" alt="" width="20" height="20" /><span class="wide">{t('使用說明')}</span></span>
+    <span class="bar-end">
+      <LanguageSelect />
+      <SponsorLink />
+    </span>
   </header>
 
   <div class="layout">
-    <nav class="side" aria-label="章節">
-      <p class="side-title">目錄</p>
+    <nav class="side" aria-label={t('章節')}>
+      <p class="side-title">{t('目錄')}</p>
       <ol>
         {#each doc.chapters as chapter (chapter.id)}
           <li>
@@ -162,7 +183,7 @@
   </div>
 
   {#if scrolled}
-    <button type="button" class="to-top" aria-label="回到頂端" onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+    <button type="button" class="to-top" aria-label={t('回到頂端')} onclick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
       <ArrowUp size={18} strokeWidth={1.75} aria-hidden="true" />
     </button>
   {/if}
@@ -187,6 +208,14 @@
     padding-top: env(safe-area-inset-top);
     border-bottom: 1px solid var(--background-modifier-border);
     background: var(--background-primary);
+  }
+
+  /* 右側：介面語言、贊助（手機上左側只留圖示，這兩個按鈕才放得進同一列） */
+  .bar-end {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
   }
 
   .home {
@@ -227,6 +256,22 @@
     display: none;
   }
 
+  .home,
+  .bar-title {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 639px) {
+    .bar {
+      gap: 4px;
+      padding-inline: 8px;
+    }
+
+    .wide {
+      display: none;
+    }
+  }
+
   @media (min-width: 1024px) {
     .layout {
       grid-template-columns: 15rem minmax(0, 46rem);
@@ -242,8 +287,7 @@
     }
 
     /* 有側邊目錄時，說明書開頭的目錄清單就不重複顯示 */
-    .doc :global(.toc),
-    .doc :global(h2#目錄) {
+    .doc :global(.toc) {
       display: none;
     }
   }

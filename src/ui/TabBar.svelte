@@ -6,6 +6,7 @@
   分頁清單的整理見 tabs.ts；這個元件不呼叫 Drive。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { roving } from './roving';
   import { Copy, Locate, X } from '@lucide/svelte';
   import { tick } from 'svelte';
@@ -81,7 +82,7 @@
 <svelte:window onmousedown={closeMenu} onkeydown={closeMenu} onblur={() => (menu = null)} />
 
 <!-- 用 ←／→ 在分頁之間移動，Enter 切換；Delete 關閉（roving.ts）；右鍵或 Shift+F10 打開選單 -->
-<div class="tabs" role="tablist" aria-label="開啟的筆記" use:roving={{ selector: '.select' }}>
+<div class="tabs" role="tablist" aria-label={t('開啟的筆記')} use:roving={{ selector: '.select' }}>
   {#each tabs as tab, index (tab.id)}
     <div
       class="tab"
@@ -129,7 +130,7 @@
         {tab.title}
       </button>
       {#if tabs.length > 1}
-        <button type="button" class="close" tabindex="-1" aria-label="關閉「{tab.title}」" title="關閉（Ctrl+Alt+W、Delete、中鍵）" onclick={() => onclose(tab)}>
+        <button type="button" class="close" tabindex="-1" aria-label={t('關閉「{0}」', tab.title)} title={t('關閉（Ctrl+Alt+W、Delete、中鍵）')} onclick={() => onclose(tab)}>
           <X size={14} strokeWidth={1.75} aria-hidden="true" />
         </button>
       {/if}
@@ -143,26 +144,26 @@
     bind:this={menuElement}
     class="menu"
     role="menu"
-    aria-label="分頁「{menu.tab.title}」"
+    aria-label={t('分頁「{0}」', menu.tab.title)}
     style:left="{menu.x}px"
     style:top="{menu.y}px"
     use:roving={{ selector: '[role=menuitem]:not(:disabled)', orientation: 'vertical' }}
   >
     <button type="button" role="menuitem" disabled={tabs.length < 2} onclick={() => run(onclose)}>
-      <X size={16} strokeWidth={1.75} aria-hidden="true" />關閉
+      <X size={16} strokeWidth={1.75} aria-hidden="true" />{t('關閉')}
     </button>
     <button type="button" role="menuitem" disabled={tabs.length < 2} onclick={() => run(oncloseothers)}>
-      <span class="spacer" aria-hidden="true"></span>關閉其他分頁
+      <span class="spacer" aria-hidden="true"></span>{t('關閉其他分頁')}
     </button>
     <button type="button" role="menuitem" disabled={menu.index >= tabs.length - 1} onclick={() => run(oncloseright)}>
-      <span class="spacer" aria-hidden="true"></span>關閉右側分頁
+      <span class="spacer" aria-hidden="true"></span>{t('關閉右側分頁')}
     </button>
     <div class="separator" role="separator"></div>
     <button type="button" role="menuitem" disabled={pending} onclick={() => run(oncopypath)}>
-      <Copy size={16} strokeWidth={1.75} aria-hidden="true" />複製筆記路徑
+      <Copy size={16} strokeWidth={1.75} aria-hidden="true" />{t('複製筆記路徑')}
     </button>
     <button type="button" role="menuitem" disabled={pending} onclick={() => run(onreveal)}>
-      <Locate size={16} strokeWidth={1.75} aria-hidden="true" />在檔案樹中顯示
+      <Locate size={16} strokeWidth={1.75} aria-hidden="true" />{t('在檔案樹中顯示')}
     </button>
   </div>
 {/if}

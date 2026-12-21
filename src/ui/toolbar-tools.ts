@@ -3,6 +3,7 @@
  * 工具列（Toolbar.svelte）與自訂工具列的對話框（ToolbarCustomizer.svelte）都從這裡取。
  * 格式指令的名稱、快捷鍵與動作來自 commands.ts 的共用清單（命令面板也用同一份），這裡只配上圖示。
  */
+import { t } from '../i18n';
 import { startCompletion } from '@codemirror/autocomplete';
 import { indentLess, indentMore, redo, undo } from '@codemirror/commands';
 import type { EditorView } from '@codemirror/view';
@@ -65,13 +66,13 @@ const wikilink = (target: EditorView) => {
 
 /** 代號要和 toolbar-layout.ts 的 TOOL_IDS 一致 */
 export const TOOLS: Readonly<Record<string, Tool>> = {
-  undo: { label: '復原', shortcut: 'Ctrl+Z', icon: Undo2, run: whenIdle(undo) },
-  redo: { label: '重做', shortcut: 'Ctrl+Shift+Z', icon: Redo2, run: whenIdle(redo) },
+  undo: { label: t('復原'), shortcut: 'Ctrl+Z', icon: Undo2, run: whenIdle(undo) },
+  redo: { label: t('重做'), shortcut: 'Ctrl+Shift+Z', icon: Redo2, run: whenIdle(redo) },
   'heading-1': format('heading-1', Heading1),
   'heading-2': format('heading-2', Heading2),
   'heading-3': format('heading-3', Heading3),
   'heading-more': {
-    label: '更多標題（H4～H6）',
+    label: t('更多標題（H4～H6）'),
     icon: HeadingMoreIcon,
     run: () => false,
     menu: [format('heading-4', Heading4), format('heading-5', Heading5), format('heading-6', Heading6)],
@@ -90,9 +91,9 @@ export const TOOLS: Readonly<Record<string, Tool>> = {
   'code-block': format('code-block', SquareCode),
   table: format('table', Table),
   'horizontal-rule': format('horizontal-rule', Minus),
-  outdent: { label: '取消縮排', shortcut: 'Shift+Tab', icon: ListIndentDecrease, run: whenIdle(indentLess) },
-  indent: { label: '縮排', shortcut: 'Tab', icon: ListIndentIncrease, run: whenIdle(indentMore) },
-  wikilink: { label: '內部連結 [[ ]]', icon: Brackets, run: wikilink },
+  outdent: { label: t('取消縮排'), shortcut: 'Shift+Tab', icon: ListIndentDecrease, run: whenIdle(indentLess) },
+  indent: { label: t('縮排'), shortcut: 'Tab', icon: ListIndentIncrease, run: whenIdle(indentMore) },
+  wikilink: { label: t('內部連結 [[ ]]'), icon: Brackets, run: wikilink },
 };
 
 /** 取出一組代號對應的按鈕；不認得的代號略過（版面資料已經整理過，這裡只是保險） */

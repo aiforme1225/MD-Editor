@@ -8,6 +8,7 @@
   這個元件只顯示資料，不呼叫 Drive。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { ChevronRight, Info, Link2, ListTree } from '@lucide/svelte';
   import type { Properties } from '../editor/properties';
   import type { Mention, MentionGroup } from '../index/backlinks';
@@ -72,63 +73,63 @@
 </script>
 
 <div class="pane">
-  <div class="pane-header" role="tablist" aria-label="右側欄" use:roving={{ selector: '[role=tab]' }}>
+  <div class="pane-header" role="tablist" aria-label={t('右側欄')} use:roving={{ selector: '[role=tab]' }}>
     <button
       type="button"
       class="tab"
       role="tab"
       aria-selected={tab === 'backlinks'}
-      title="反向連結"
+      title={t('反向連結')}
       onclick={() => ontab('backlinks')}
     >
-      <Link2 size={16} strokeWidth={1.75} aria-hidden="true" /><span>反向連結</span>
+      <Link2 size={16} strokeWidth={1.75} aria-hidden="true" /><span>{t('反向連結')}</span>
     </button>
-    <button type="button" class="tab" role="tab" aria-selected={tab === 'outline'} title="大綱" onclick={() => ontab('outline')}>
-      <ListTree size={16} strokeWidth={1.75} aria-hidden="true" /><span>大綱</span>
+    <button type="button" class="tab" role="tab" aria-selected={tab === 'outline'} title={t('大綱')} onclick={() => ontab('outline')}>
+      <ListTree size={16} strokeWidth={1.75} aria-hidden="true" /><span>{t('大綱')}</span>
     </button>
-    <button type="button" class="tab" role="tab" aria-selected={tab === 'properties'} title="屬性" onclick={() => ontab('properties')}>
-      <Info size={16} strokeWidth={1.75} aria-hidden="true" /><span>屬性</span>
+    <button type="button" class="tab" role="tab" aria-selected={tab === 'properties'} title={t('屬性')} onclick={() => ontab('properties')}>
+      <Info size={16} strokeWidth={1.75} aria-hidden="true" /><span>{t('屬性')}</span>
     </button>
   </div>
 
   <div class="body" role="tabpanel">
     {#if noNote}
-      <p class="empty">開啟一篇筆記後，這裡會顯示它的反向連結、大綱與屬性。</p>
+      <p class="empty">{t('開啟一篇筆記後，這裡會顯示它的反向連結、大綱與屬性。')}</p>
     {:else if tab === 'backlinks'}
       {#if backlinks.kind === 'single'}
-        <p class="empty">單檔模式：這篇筆記不在 Obsidian vault 裡，沒有反向連結。</p>
+        <p class="empty">{t('單檔模式：這篇筆記不在 Obsidian vault 裡，沒有反向連結。')}</p>
       {:else if backlinks.kind === 'loading'}
         <p class="empty">
-          正在建立 vault 索引{#if backlinks.progress}（{backlinks.progress.done}/{backlinks.progress.total}）{/if}，完成後顯示反向連結…
+          {t('正在建立 vault 索引')}{#if backlinks.progress}{t('（{0}/{1}）', backlinks.progress.done, backlinks.progress.total)}{/if}{t('，完成後顯示反向連結…')}
         </p>
       {:else}
-        <h2 class="section">已連結的提及 <span class="count">{count(backlinks.linked)}</span></h2>
+        <h2 class="section">{t('已連結的提及')} <span class="count">{count(backlinks.linked)}</span></h2>
         {#if backlinks.linked.length === 0}
-          <p class="empty">沒有其他筆記連到這篇{backlinks.indexing ? '（索引還在更新，可能還沒列完）' : ''}。</p>
+          <p class="empty">{t('沒有其他筆記連到這篇{0}。', backlinks.indexing ? t('（索引還在更新，可能還沒列完）') : '')}</p>
         {/if}
         {@render groups(backlinks.linked)}
 
         <button type="button" class="section toggle" aria-expanded={unlinkedOpen} onclick={ontoggleunlinked}>
           <span class="chevron" class:open={unlinkedOpen}><ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" /></span>
-          未連結的提及
+          {t('未連結的提及')}
           {#if unlinkedOpen && backlinks.unlinked}<span class="count">{count(backlinks.unlinked)}</span>{/if}
         </button>
         {#if unlinkedOpen}
           {#if backlinks.unlinked === null}
-            <p class="empty">正在搜尋…</p>
+            <p class="empty">{t('正在搜尋…')}</p>
           {:else if backlinks.unlinked.length === 0}
-            <p class="empty">沒有其他筆記提到這篇的名稱或別名。</p>
+            <p class="empty">{t('沒有其他筆記提到這篇的名稱或別名。')}</p>
           {:else}
             {@render groups(backlinks.unlinked)}
           {/if}
-          <p class="note">未連結的提及只列出，要變成連結請到那篇筆記自己加上 [[ ]]。</p>
+          <p class="note">{t('未連結的提及只列出，要變成連結請到那篇筆記自己加上 [[ ]]。')}</p>
         {/if}
       {/if}
     {:else if tab === 'properties'}
       {#if !properties}
-        <p class="empty">這篇筆記沒有屬性（frontmatter）。</p>
+        <p class="empty">{t('這篇筆記沒有屬性（frontmatter）。')}</p>
       {:else if properties.kind === 'raw'}
-        <p class="empty">屬性的寫法比較複雜，這裡只顯示原文：</p>
+        <p class="empty">{t('屬性的寫法比較複雜，這裡只顯示原文：')}</p>
         <pre class="raw">{properties.text}</pre>
       {:else}
         <dl class="props">
@@ -137,7 +138,7 @@
             <dt>{item.key}</dt>
             <dd>
               {#if item.values.length === 0}
-                <span class="muted">（空白）</span>
+                <span class="muted">{t('（空白）')}</span>
               {:else if item.list || isListKey(item.key)}
                 {#each item.values as value, index (index)}
                   <span class="chip" class:tag={isTagKey(item.key)}>{chipText(item.key, value)}</span>
@@ -150,13 +151,13 @@
         </dl>
       {/if}
       {#if properties}
-        <button type="button" class="text-button" onclick={oneditsource}>在原始碼中編輯</button>
-        <p class="note">屬性面板只能看，不會改寫 YAML；要修改請在原始碼模式直接編輯文字。</p>
+        <button type="button" class="text-button" onclick={oneditsource}>{t('在原始碼中編輯')}</button>
+        <p class="note">{t('屬性面板只能看，不會改寫 YAML；要修改請在原始碼模式直接編輯文字。')}</p>
       {/if}
     {:else if outline.length === 0}
-      <p class="empty">這篇筆記沒有標題。</p>
+      <p class="empty">{t('這篇筆記沒有標題。')}</p>
     {:else}
-      <ul class="outline" aria-label="大綱">
+      <ul class="outline" aria-label={t('大綱')}>
         {#each outline as item, index (item.from)}
           <li>
             <button
@@ -167,7 +168,7 @@
               title={item.text}
               onclick={() => onheading(item)}
             >
-              {item.text || '（空白標題）'}
+              {item.text || t('（空白標題）')}
             </button>
           </li>
         {/each}
@@ -184,13 +185,13 @@
         <button
           type="button"
           class="mention"
-          title="開啟「{stripMd(group.file.name)}」並跳到這一行（Ctrl＋點擊在新分頁開啟）"
+          title={t('開啟「{0}」並跳到這一行（Ctrl＋點擊在新分頁開啟）', stripMd(group.file.name))}
           onclick={(event) => clickMention(event, group.file, mention)}
           onauxclick={(event) => auxMention(event, group.file, mention)}
           onmousedown={(event) => event.button === 1 && event.preventDefault()}
         >
           <!-- 關鍵字反白（比照 Obsidian）：用文字節點組成，不使用 HTML 字串 -->
-          {#if mention.context}{#each segments({ line: mention.line, text: mention.context, marks: mention.marks }) as part, index (index)}{#if part.mark}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}{:else}第 {mention.line + 1} 行{/if}
+          {#if mention.context}{#each segments({ line: mention.line, text: mention.context, marks: mention.marks }) as part, index (index)}{#if part.mark}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}{:else}{t('第 {0} 行', mention.line + 1)}{/if}
         </button>
       {/each}
     </div>
@@ -206,6 +207,7 @@
   }
 
   .pane-header {
+    container-type: inline-size;
     display: flex;
     align-items: center;
     gap: 2px;
@@ -225,10 +227,22 @@
     color: var(--text-muted);
     font: inherit;
     font-size: 0.8125rem;
+    white-space: nowrap;
     cursor: pointer;
     transition:
       background-color 150ms ease-out,
       color 150ms ease-out;
+  }
+
+  /* 英文、日文的分頁名稱較長：側欄窄的時候省略圖示，名稱才放得下 */
+  @container (max-width: 330px) {
+    .tab:is(:lang(en), :lang(ja)) {
+      padding-inline: 6px;
+    }
+
+    .tab:is(:lang(en), :lang(ja)) :global(svg) {
+      display: none;
+    }
   }
 
   .tab:hover {

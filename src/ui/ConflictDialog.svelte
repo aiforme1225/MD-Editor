@@ -10,6 +10,7 @@
   （2026-11-01 使用者要求，方便看出異動的是哪幾行）。
 -->
 <script lang="ts">
+  import { dateLocale, t } from '../i18n';
   import { X } from '@lucide/svelte';
   import { untrack } from 'svelte';
   import { diffLines, type DiffHunk, type MergeChoice, type MergeResult, mergeWithOrigins } from '../sync/diff';
@@ -70,7 +71,7 @@
     const view = createMergeView(mergeHost, {
       text: untrack(() => merged),
       origins: untrack(() => result.origins),
-      label: '合併結果（可以直接修改）',
+      label: t('合併結果（可以直接修改）'),
       onUserEdit: (text) => {
         merged = text;
         handEdited = true;
@@ -136,20 +137,20 @@
   }
 
   function formatTime(date: Date): string {
-    return date.toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    return date.toLocaleString(dateLocale(), { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   }
 
   const CHOICES: [MergeChoice, string][] = [
-    ['mine', '用我的'],
-    ['theirs', '用 Drive 上的'],
-    ['both', '兩者都要（我的在前）'],
-    ['bothTheirsFirst', '兩者都要（我的在後）'],
+    ['mine', t('用我的')],
+    ['theirs', t('用 Drive 上的')],
+    ['both', t('兩者都要（我的在前）')],
+    ['bothTheirsFirst', t('兩者都要（我的在後）')],
   ];
 </script>
 
 {#snippet lines(list: string[], kind: 'same' | 'mine' | 'theirs')}
   {#if list.length === 0 && kind !== 'same'}
-    <div class="line empty">（沒有這幾行）</div>
+    <div class="line empty">{t('（沒有這幾行）')}</div>
   {:else}
     {#each list as line, i (i)}
       <div class="line {kind}">{line || ' '}</div>
@@ -168,16 +169,16 @@
 >
   <header>
     <div class="heading">
-      <h2 id="conflict-title">{mode === 'compare' ? '比對兩個版本' : '手動合併'}</h2>
-      <button type="button" class="icon-button" aria-label="關閉（之後可以再打開）" title="關閉" onclick={onclose}>
+      <h2 id="conflict-title">{mode === 'compare' ? t('比對兩個版本') : t('手動合併')}</h2>
+      <button type="button" class="icon-button" aria-label={t('關閉（之後可以再打開）')} title={t('關閉')} onclick={onclose}>
         <X size={18} aria-hidden="true" />
       </button>
     </div>
     <p>
       {#if mode === 'compare'}
-        左邊是這個頁面上的版本（你的修改），右邊是 Drive 上目前的版本{remoteTime ? `（${formatTime(remoteTime)} 被別的裝置修改）` : ''}，共 {changeCount} 處不同。做出選擇之前，兩邊都不會被覆蓋。
+        {t('左邊是這個頁面上的版本（你的修改），右邊是 Drive 上目前的版本{0}，共 {1} 處不同。做出選擇之前，兩邊都不會被覆蓋。', remoteTime ? t('（{0} 被別的裝置修改）', formatTime(remoteTime)) : '', changeCount)}
       {:else}
-        每一處不同都可以選要用哪個版本；下方的合併結果也可以直接修改。改選上面的選項會重新產生合併結果。
+        {t('每一處不同都可以選要用哪個版本；下方的合併結果也可以直接修改。改選上面的選項會重新產生合併結果。')}
       {/if}
     </p>
   </header>
@@ -185,8 +186,8 @@
   <div class="body">
     {#if mode === 'compare'}
       <div class="columns column-heads">
-        <span class="tag mine">我的版本（這個頁面）</span>
-        <span class="tag theirs">Drive 上的版本</span>
+        <span class="tag mine">{t('我的版本（這個頁面）')}</span>
+        <span class="tag theirs">{t('Drive 上的版本')}</span>
       </div>
       {#each hunks as hunk, index (index)}
         {#if hunk.kind === 'same'}
@@ -194,29 +195,29 @@
           <div class="columns same">
             <div>
               {@render lines(view.head, 'same')}
-              {#if view.hidden > 0}<div class="line folded">⋯ 相同的 {view.hidden} 行</div>{/if}
+              {#if view.hidden > 0}<div class="line folded">{t('⋯ 相同的 {0} 行', view.hidden)}</div>{/if}
               {@render lines(view.tail, 'same')}
             </div>
             <div>
               {@render lines(view.head, 'same')}
-              {#if view.hidden > 0}<div class="line folded">⋯ 相同的 {view.hidden} 行</div>{/if}
+              {#if view.hidden > 0}<div class="line folded">{t('⋯ 相同的 {0} 行', view.hidden)}</div>{/if}
               {@render lines(view.tail, 'same')}
             </div>
           </div>
         {:else}
-          <div class="columns change" role="group" aria-label="第 {changeIndex(hunk) + 1} 處不同">
-            <div><span class="sr-only">我的版本：</span>{@render lines(hunk.mine, 'mine')}</div>
-            <div><span class="sr-only">Drive 上的版本：</span>{@render lines(hunk.theirs, 'theirs')}</div>
+          <div class="columns change" role="group" aria-label={t('第 {0} 處不同', changeIndex(hunk) + 1)}>
+            <div><span class="sr-only">{t('我的版本：')}</span>{@render lines(hunk.mine, 'mine')}</div>
+            <div><span class="sr-only">{t('Drive 上的版本：')}</span>{@render lines(hunk.theirs, 'theirs')}</div>
           </div>
         {/if}
       {/each}
     {:else}
       {#each changes as hunk, index (index)}
         <fieldset class="choice">
-          <legend>第 {index + 1} 處不同</legend>
+          <legend>{t('第 {0} 處不同', index + 1)}</legend>
           <div class="columns">
-            <div><span class="tag mine">我的</span>{@render lines(hunk.mine, 'mine')}</div>
-            <div><span class="tag theirs">Drive 上的</span>{@render lines(hunk.theirs, 'theirs')}</div>
+            <div><span class="tag mine">{t('我的')}</span>{@render lines(hunk.mine, 'mine')}</div>
+            <div><span class="tag theirs">{t('Drive 上的')}</span>{@render lines(hunk.theirs, 'theirs')}</div>
           </div>
           <div class="options">
             {#each CHOICES as [value, label] (value)}
@@ -232,15 +233,15 @@
                 {label}
               </label>
             {/each}
-            <button type="button" class="jump" onclick={() => showInResult(index)}>在合併結果中顯示</button>
+            <button type="button" class="jump" onclick={() => showInResult(index)}>{t('在合併結果中顯示')}</button>
           </div>
         </fieldset>
       {/each}
       <div class="result">
         <div class="result-head">
-          <span>合併結果（可以直接修改）</span>
+          <span>{t('合併結果（可以直接修改）')}</span>
           <!-- 底色的說明：色塊之外也用文字寫出來 -->
-          <span class="legend"><i class="swatch mine"></i>來自我的<i class="swatch theirs"></i>來自 Drive 上的</span>
+          <span class="legend"><i class="swatch mine"></i>{t('來自我的')}<i class="swatch theirs"></i>{t('來自 Drive 上的')}</span>
         </div>
         <div bind:this={mergeHost}></div>
       </div>
@@ -251,32 +252,32 @@
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if mode === 'compare' && confirmRemote}
       <p class="note warning" role="alert">
-        這會用 Drive 上的版本取代你在這個頁面的修改。換掉之後，右下角會出現「找回我的修改」，關閉這個分頁之前都可以找回（也可以按 Ctrl+Z）。
+        {t('這會用 Drive 上的版本取代你在這個頁面的修改。換掉之後，右下角會出現「找回我的修改」，關閉這個分頁之前都可以找回（也可以按 Ctrl+Z）。')}
       </p>
       <div class="actions">
-        <button type="button" class="text-button" disabled={busy} onclick={() => (confirmRemote = false)}>取消</button>
-        <button type="button" class="text-button danger" disabled={busy} onclick={ontakeremote}>確定改用 Drive 上的版本</button>
+        <button type="button" class="text-button" disabled={busy} onclick={() => (confirmRemote = false)}>{t('取消')}</button>
+        <button type="button" class="text-button danger" disabled={busy} onclick={ontakeremote}>{t('確定改用 Drive 上的版本')}</button>
       </div>
     {:else if mode === 'compare'}
-      <p class="note">選「保留我的版本」時，Drive 上被覆蓋的內容仍可從 Google Drive 的「版本記錄」找回。</p>
+      <p class="note">{t('選「保留我的版本」時，Drive 上被覆蓋的內容仍可從 Google Drive 的「版本記錄」找回。')}</p>
       <div class="actions">
-        <button type="button" class="text-button" disabled={busy} onclick={() => (confirmRemote = true)}>保留 Drive 上的版本…</button>
-        <button type="button" class="text-button" disabled={busy} onclick={startMerge}>手動合併…</button>
-        <button type="button" class="text-button primary" disabled={busy} onclick={onkeepmine}>保留我的版本</button>
+        <button type="button" class="text-button" disabled={busy} onclick={() => (confirmRemote = true)}>{t('保留 Drive 上的版本…')}</button>
+        <button type="button" class="text-button" disabled={busy} onclick={startMerge}>{t('手動合併…')}</button>
+        <button type="button" class="text-button primary" disabled={busy} onclick={onkeepmine}>{t('保留我的版本')}</button>
       </div>
     {:else if pendingChoice}
       <p class="note warning" role="alert">
-        你手動改過下方的合併結果。改選第 {pendingChoice.index + 1} 處會重新產生合併結果，你手動改的內容會被取代。
+        {t('你手動改過下方的合併結果。改選第 {0} 處會重新產生合併結果，你手動改的內容會被取代。', pendingChoice.index + 1)}
       </p>
       <div class="actions">
-        <button type="button" class="text-button" onclick={() => (pendingChoice = null)}>保留我改的內容</button>
-        <button type="button" class="text-button danger" onclick={() => pendingChoice && choose(pendingChoice.index, pendingChoice.choice)}>改選並重新產生</button>
+        <button type="button" class="text-button" onclick={() => (pendingChoice = null)}>{t('保留我改的內容')}</button>
+        <button type="button" class="text-button danger" onclick={() => pendingChoice && choose(pendingChoice.index, pendingChoice.choice)}>{t('改選並重新產生')}</button>
       </div>
     {:else}
-      <p class="note">使用合併結果後會存回 Drive；Drive 上原本的內容仍可從「版本記錄」找回。</p>
+      <p class="note">{t('使用合併結果後會存回 Drive；Drive 上原本的內容仍可從「版本記錄」找回。')}</p>
       <div class="actions">
-        <button type="button" class="text-button" disabled={busy} onclick={() => (mode = 'compare')}>返回比對</button>
-        <button type="button" class="text-button primary" disabled={busy} onclick={() => onmerge(merged)}>使用合併結果</button>
+        <button type="button" class="text-button" disabled={busy} onclick={() => (mode = 'compare')}>{t('返回比對')}</button>
+        <button type="button" class="text-button primary" disabled={busy} onclick={() => onmerge(merged)}>{t('使用合併結果')}</button>
       </div>
     {/if}
   </footer>

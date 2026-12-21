@@ -11,6 +11,7 @@
   電腦版最右邊有「隱藏工具列」（onhide）；要再顯示時從主題面板或命令面板打開。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { roving } from './roving';
   import type { EditorView } from '@codemirror/view';
   import { ChevronDown, ChevronsUp, KeyboardOff } from '@lucide/svelte';
@@ -73,7 +74,7 @@
   }
 
   function title(tool: Tool) {
-    return tool.shortcut ? `${tool.label}（${tool.shortcut}）` : tool.label;
+    return tool.shortcut ? t('{0}（{1}）', tool.label, tool.shortcut) : tool.label;
   }
 
   /**
@@ -110,7 +111,7 @@
 </script>
 
 <!-- 整列只佔一個 Tab 停駐點，用 ←／→ 在按鈕之間移動（roving.ts） -->
-<div class="toolbar" class:mobile role="toolbar" aria-label="格式工具列" use:roving={{ selector: 'button' }}>
+<div class="toolbar" class:mobile role="toolbar" aria-label={t('格式工具列')} use:roving={{ selector: 'button' }}>
   <div bind:this={toolsEl} class="tools" class:more={mobile && more} use:trackOverflow>
   {#each groups as group, index (index)}
     <!-- 一組按鈕不拆開：視窗窄到放不下時整組換到下一列，不會只剩一顆按鈕孤零零在第二列（2026-11-02 polish） -->
@@ -144,8 +145,8 @@
     <button
       type="button"
       class="hide-toolbar"
-      title="隱藏工具列（要再顯示：主題面板或命令面板）"
-      aria-label="隱藏工具列"
+      title={t('隱藏工具列（要再顯示：主題面板或命令面板）')}
+      aria-label={t('隱藏工具列')}
       onmousedown={(event) => event.preventDefault()}
       onclick={onhide}
     >
@@ -156,8 +157,8 @@
     <button
       type="button"
       class="hide-keyboard"
-      title="收起鍵盤"
-      aria-label="收起鍵盤"
+      title={t('收起鍵盤')}
+      aria-label={t('收起鍵盤')}
       onmousedown={(event) => event.preventDefault()}
       onclick={hideKeyboard}
     >

@@ -4,6 +4,7 @@
   外觀和快速切換相同。命令清單由編輯器主畫面提供（commands.ts）。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { Command } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { type PaletteCommand, rankCommands } from './commands';
@@ -60,14 +61,14 @@
 </script>
 
 <div class="backdrop" role="presentation" onmousedown={(event) => event.target === event.currentTarget && onclose()}>
-  <div class="palette" role="dialog" aria-modal="true" aria-label="命令面板">
+  <div class="palette" role="dialog" aria-modal="true" aria-label={t('命令面板')}>
     <label class="search">
       <Command size={16} strokeWidth={1.75} aria-hidden="true" />
       <input
         bind:this={input}
         bind:value={query}
-        placeholder="輸入命令"
-        aria-label="輸入命令"
+        placeholder={t('輸入命令')}
+        aria-label={t('輸入命令')}
         role="combobox"
         aria-expanded="true"
         aria-controls="palette-results"
@@ -77,7 +78,7 @@
         onkeydown={onKey}
       />
     </label>
-    <ul bind:this={list} id="palette-results" role="listbox" aria-label="命令">
+    <ul bind:this={list} id="palette-results" role="listbox" aria-label={t('命令')}>
       {#each items as command, index (command.id)}
         <li
           id="palette-item-{index}"
@@ -94,13 +95,13 @@
           {#if command.shortcut}<kbd>{command.shortcut}</kbd>{/if}
         </li>
       {:else}
-        <li class="empty">找不到符合的命令</li>
+        <li class="empty">{t('找不到符合的命令')}</li>
       {/each}
     </ul>
     <footer>
-      <span><kbd>↑</kbd><kbd>↓</kbd> 選擇</span>
-      <span><kbd>Enter</kbd> 執行</span>
-      <span><kbd>Esc</kbd> 關閉</span>
+      <span><kbd>↑</kbd><kbd>↓</kbd> {t('選擇')}</span>
+      <span><kbd>Enter</kbd> {t('執行')}</span>
+      <span><kbd>Esc</kbd> {t('關閉')}</span>
     </footer>
   </div>
 </div>

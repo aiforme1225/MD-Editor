@@ -15,6 +15,7 @@
  *
  * 取代整個區塊的裝飾必須由 StateField 提供（CodeMirror 的規定），所以和 live-preview.ts 分開。
  */
+import { t } from '../i18n';
 import { syntaxTree } from '@codemirror/language';
 import { EditorSelection, EditorState, type Range, StateField } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, runScopeHandlers, WidgetType } from '@codemirror/view';
@@ -499,17 +500,17 @@ function openMenu(view: EditorView, wrapper: HTMLElement, cell: HTMLElement, eve
   const { columns } = tableSize(wrapper);
   const body = row - 1;
   const aligns = [
-    ['靠左對齊', 'left'],
-    ['置中對齊', 'center'],
-    ['靠右對齊', 'right'],
+    [t('靠左對齊'), 'left'],
+    [t('置中對齊'), 'center'],
+    [t('靠右對齊'), 'right'],
   ] as const;
   const groups: MenuItem[][] = [
     [
-      { label: '在上方插入列', enabled: row > 0, change: (m) => insertRow(m, body), focus: () => ({ row, column }) },
-      { label: '在下方插入列', enabled: true, change: (m) => insertRow(m, row), focus: () => ({ row: row + 1, column }) },
-      { label: '在左側插入欄', enabled: true, change: (m) => insertColumn(m, column), focus: () => ({ row, column }) },
+      { label: t('在上方插入列'), enabled: row > 0, change: (m) => insertRow(m, body), focus: () => ({ row, column }) },
+      { label: t('在下方插入列'), enabled: true, change: (m) => insertRow(m, row), focus: () => ({ row: row + 1, column }) },
+      { label: t('在左側插入欄'), enabled: true, change: (m) => insertColumn(m, column), focus: () => ({ row, column }) },
       {
-        label: '在右側插入欄',
+        label: t('在右側插入欄'),
         enabled: true,
         change: (m) => insertColumn(m, column + 1),
         focus: () => ({ row, column: column + 1 }),
@@ -517,13 +518,13 @@ function openMenu(view: EditorView, wrapper: HTMLElement, cell: HTMLElement, eve
     ],
     [
       {
-        label: '刪除列',
+        label: t('刪除列'),
         enabled: row > 0,
         change: (m) => deleteRow(m, body),
         focus: (m) => ({ row: Math.min(row, m.rows.length), column }),
       },
       {
-        label: '刪除欄',
+        label: t('刪除欄'),
         enabled: columns > 1,
         change: (m) => deleteColumn(m, column),
         focus: (m) => ({ row, column: Math.min(column, m.header.length - 1) }),
@@ -715,7 +716,7 @@ class TableWidget extends WidgetType {
 
     if (!this.readOnly) {
       grid.append(
-        addButton('cm-lp-table-add-col', '新增欄', () =>
+        addButton('cm-lp-table-add-col', t('新增欄'), () =>
           restructure(
             view,
             wrapper,
@@ -723,7 +724,7 @@ class TableWidget extends WidgetType {
             (m) => ({ row: 0, column: m.header.length - 1 }),
           ),
         ),
-        addButton('cm-lp-table-add-row', '新增列', () =>
+        addButton('cm-lp-table-add-row', t('新增列'), () =>
           restructure(
             view,
             wrapper,

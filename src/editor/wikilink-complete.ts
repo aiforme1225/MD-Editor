@@ -4,6 +4,7 @@
  * frontmatter 有 aliases 的筆記也可以用別名找到，選了別名會插入 `[[筆記|別名]]`（vault 索引解析出的別名）。
  * 中文輸入法選字中不跳出清單，選字結束後才更新（F-ED-6）。
  */
+import { t } from '../i18n';
 import { autocompletion, type Completion, type CompletionContext, type CompletionResult, startCompletion } from '@codemirror/autocomplete';
 import { EditorView } from '@codemirror/view';
 import { isMarkdownName, nameKey } from '../vault/filename';
@@ -93,7 +94,7 @@ export function wikiLinkCompletion(getContext: () => LinkContext | null) {
     };
     const aliasOptions: Completion[] = rankAliases(links.aliases ?? [], query).map(({ file, alias }) => ({
       label: alias,
-      detail: `別名 → ${stripMd(file.name)}`,
+      detail: t('別名 → {0}', stripMd(file.name)),
       type: 'text',
       apply: (view, _completion, _from, to) =>
         insertLink(view, to, aliasLinkText(linkText(links.files, file, links.fromPath, links.settings), alias)),

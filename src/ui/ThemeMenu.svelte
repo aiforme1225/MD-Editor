@@ -1,6 +1,7 @@
 <!--
   主題面板（點標題列的「主題」按鈕打開，規格書 F-THEME-2、F-THEME-5）：
   - 主題：跟隨系統／淺色／深色
+  - 介面語言（F-I18N）：換語言會重新載入頁面，先把筆記存回 Drive
   - 筆記字體大小（編輯、即時預覽、閱讀模式）與介面字體大小（側欄、選單、工具列、狀態列），兩者各自獨立
   - 手機開啟筆記時先用閱讀模式（F-UI-13）
   - 限制行寬（F-THEME-6）、顯示格式工具列（電腦版）、自訂格式工具列（F-ED-11）
@@ -8,8 +9,10 @@
   Esc 或點面板外面關閉，關閉後焦點回到主題按鈕。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { Moon, RotateCcw, SlidersHorizontal, Sun, SunMoon, X } from '@lucide/svelte';
   import { onMount, tick } from 'svelte';
+  import LanguageSelect from './LanguageSelect.svelte';
   import { NOTE_FONT_RANGE, type ThemePref, UI_FONT_RANGE } from './prefs';
 
   let {
@@ -26,6 +29,7 @@
     onreadablewidth,
     ontoolbar,
     oncustomizetoolbar,
+    onlanguage,
     onclose,
   }: {
     theme: ThemePref;
@@ -43,15 +47,17 @@
     ontoolbar: (value: boolean) => void;
     /** 打開「自訂格式工具列」對話框（電腦版、手機版都有） */
     oncustomizetoolbar: () => void;
+    /** 換介面語言之前先存好筆記（會重新載入頁面）；回傳 false 表示還不能換 */
+    onlanguage: () => Promise<boolean>;
     onclose: () => void;
   } = $props();
 
   let panel = $state<HTMLDivElement | null>(null);
 
   const THEME_OPTIONS: { value: ThemePref; label: string; icon: typeof Sun }[] = [
-    { value: 'system', label: '跟隨系統', icon: SunMoon },
-    { value: 'light', label: '淺色', icon: Sun },
-    { value: 'dark', label: '深色', icon: Moon },
+    { value: 'system', label: t('跟隨系統'), icon: SunMoon },
+    { value: 'light', label: t('淺色'), icon: Sun },
+    { value: 'dark', label: t('深色'), icon: Moon },
   ];
 
   onMount(() => {
@@ -74,17 +80,17 @@
   <div class="size">
     <div class="size-head">
       <label for={id}>{label}</label>
-      <span class="value">{value}px{#if value === range.default}（預設）{/if}</span>
+      <span class="value">{value}px{#if value === range.default}{t('（預設）')}{/if}</span>
     </div>
     <div class="size-controls">
-      <button type="button" class="step" aria-label="{label}縮小" title="縮小" disabled={value <= range.min} onclick={() => onchange(value - 1)}>
+      <button type="button" class="step" aria-label={t('{0}縮小', label)} title={t('縮小')} disabled={value <= range.min} onclick={() => onchange(value - 1)}>
         <span aria-hidden="true" class="a-small">A</span>
       </button>
       <input {id} type="range" min={range.min} max={range.max} step="1" {value} oninput={(event) => onchange(Number(event.currentTarget.value))} />
-      <button type="button" class="step" aria-label="{label}放大" title="放大" disabled={value >= range.max} onclick={() => onchange(value + 1)}>
+      <button type="button" class="step" aria-label={t('{0}放大', label)} title={t('放大')} disabled={value >= range.max} onclick={() => onchange(value + 1)}>
         <span aria-hidden="true" class="a-large">A</span>
       </button>
-      <button type="button" class="step" aria-label="{label}重設為預設值" title="重設（{range.default}px）" disabled={value === range.default} onclick={() => onchange(range.default)}>
+      <button type="button" class="step" aria-label={t('{0}重設為預設值', label)} title={t('重設（{0}px）', range.default)} disabled={value === range.default} onclick={() => onchange(range.default)}>
         <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
       </button>
     </div>
@@ -95,18 +101,18 @@
   bind:this={panel}
   class="panel"
   role="dialog"
-  aria-label="主題"
+  aria-label={t('主題')}
   tabindex="-1"
   onkeydown={(event) => event.key === 'Escape' && (event.preventDefault(), onclose())}
 >
   <header>
-    <h2>主題</h2>
-    <button type="button" class="icon" aria-label="關閉" title="關閉（Esc）" onclick={onclose}>
+    <h2>{t('主題')}</h2>
+    <button type="button" class="icon" aria-label={t('關閉')} title={t('關閉（Esc）')} onclick={onclose}>
       <X size={14} strokeWidth={1.75} aria-hidden="true" />
     </button>
   </header>
 
-  <div class="themes" role="radiogroup" aria-label="深淺色">
+  <div class="themes" role="radiogroup" aria-label={t('深淺色')}>
     {#each THEME_OPTIONS as option (option.value)}
       <button type="button" role="radio" aria-checked={theme === option.value} class:on={theme === option.value} onclick={() => ontheme(option.value)}>
         <option.icon size={16} strokeWidth={1.75} aria-hidden="true" />{option.label}
@@ -114,31 +120,36 @@
     {/each}
   </div>
 
-  {@render sizeRow('筆記字體大小', 'note-font-size', noteSize, NOTE_FONT_RANGE, onnotesize)}
-  {@render sizeRow('介面字體大小', 'ui-font-size', uiSize, UI_FONT_RANGE, onuisize)}
+  <div class="language-row">
+    <span aria-hidden="true">{t('介面語言')}</span>
+    <LanguageSelect onselect={onlanguage} />
+  </div>
+
+  {@render sizeRow(t('筆記字體大小'), 'note-font-size', noteSize, NOTE_FONT_RANGE, onnotesize)}
+  {@render sizeRow(t('介面字體大小'), 'ui-font-size', uiSize, UI_FONT_RANGE, onuisize)}
 
   <label class="check first">
     <input type="checkbox" checked={readableWidth} onchange={(event) => onreadablewidth(event.currentTarget.checked)} />
-    <span>限制行寬<small>筆記最寬約 46 個字，比較好讀；關掉後佔滿整個寬度（適合大螢幕、寬表格）</small></span>
+    <span>{t('限制行寬')}<small>{t('筆記最寬約 46 個字，比較好讀；關掉後佔滿整個寬度（適合大螢幕、寬表格）')}</small></span>
   </label>
 
   {#if toolbarVisible !== null}
     <label class="check">
       <input type="checkbox" checked={toolbarVisible} onchange={(event) => ontoolbar(event.currentTarget.checked)} />
-      <span>顯示格式工具列<small>熟悉快捷鍵的話可以收起來，多一列空間給筆記</small></span>
+      <span>{t('顯示格式工具列')}<small>{t('熟悉快捷鍵的話可以收起來，多一列空間給筆記')}</small></span>
     </label>
   {/if}
 
   <button type="button" class="customize" onclick={oncustomizetoolbar}>
-    <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />自訂格式工具列…
+    <SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden="true" />{t('自訂格式工具列…')}
   </button>
 
   <label class="check">
     <input type="checkbox" checked={mobileReading} onchange={(event) => onmobilereading(event.currentTarget.checked)} />
-    <span>手機開啟筆記時先用閱讀模式<small>點右下角的「編輯」才開始編輯，避免滑動時誤觸改到內容</small></span>
+    <span>{t('手機開啟筆記時先用閱讀模式')}<small>{t('點右下角的「編輯」才開始編輯，避免滑動時誤觸改到內容')}</small></span>
   </label>
 
-  <p class="hint">這些設定只記在這台裝置，手機和電腦可以各自設定。</p>
+  <p class="hint">{t('這些設定只記在這台裝置，手機和電腦可以各自設定。')}</p>
 </div>
 
 <style>
@@ -221,6 +232,17 @@
     background: var(--background-primary);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
     color: var(--text-normal);
+    font-weight: 600;
+  }
+
+  /* 介面語言：左邊標題、右邊下拉選單 */
+  .language-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 14px 6px;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
 

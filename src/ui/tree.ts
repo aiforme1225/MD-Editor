@@ -3,6 +3,7 @@
  * 排序比照 Obsidian 預設：資料夾在前、檔案在後，各自依名稱排序（數字依大小，例如「筆記2」在「筆記10」前面）。
  * 隱藏資料夾（`.obsidian`、`.trash`…）在列出 vault 時就已經略過。只整理資料，不碰 Drive。
  */
+import { dateLocale, t } from '../i18n';
 import { isMarkdownName } from '../vault/filename';
 import { stripMd, type VaultFile } from '../vault/resolve';
 
@@ -78,13 +79,13 @@ export function displayName(file: VaultFile): { name: string; ext: string | null
 export function fileTooltip(file: Pick<VaultFile, 'path' | 'modifiedTime'>): string {
   const time = file.modifiedTime ? new Date(file.modifiedTime) : null;
   if (!time || Number.isNaN(time.getTime())) return file.path;
-  const text = time.toLocaleString('zh-TW', {
+  const text = time.toLocaleString(dateLocale(), {
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hourCycle: 'h23',
   });
-  return `${file.path}\n修改時間：${text}`;
+  return t('{0}\n修改時間：{1}', file.path, text);
 }

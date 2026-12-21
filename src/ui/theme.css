@@ -49,6 +49,10 @@
   --callout-purple-bg: rgb(124 58 237 / 0.08);
   --callout-gray: #6b7280;
   --callout-gray-bg: rgb(107 114 128 / 0.08);
+  /* 贊助按鈕：咖啡色（不用琥珀色，那是狀態提醒專用） */
+  --sponsor-background: #6f4a2f;
+  --sponsor-background-hover: #5a3b25;
+  --sponsor-text: #ffffff;
   /* 狀態語意色：只用在存檔與安全狀態（DESIGN.md「狀態色專用」規則） */
   --status-warning: #a15c07;
   --status-danger: #b42318;
@@ -61,6 +65,16 @@
   /* 遮罩：對話框（scrim）蓋住後面的頁面；快速切換、命令面板用較淡的（scrim-light），後面的內容還看得到 */
   --scrim: rgb(0 0 0 / 0.35);
   --scrim-light: rgb(0 0 0 / 0.2);
+}
+
+/* 日文、韓文介面：漢字與韓文改用該語言的字型（預設的字型順序是繁體中文） */
+/* 日文、韓文字型排在 system-ui 前面：中文版 Windows 的 system-ui 是中文字型，會連假名一起換掉 */
+:root:lang(ja) {
+  --font-interface: -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', system-ui, sans-serif;
+}
+
+:root:lang(ko) {
+  --font-interface: -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
 }
 
 /* 深色：跟隨作業系統（沒有手動指定淺色時），或手動指定深色（F-THEME-2）。兩段內容相同，修改時要一起改 */
@@ -101,6 +115,9 @@
     --callout-purple-bg: rgb(166 133 255 / 0.1);
     --callout-gray: #9ca3af;
     --callout-gray-bg: rgb(156 163 175 / 0.1);
+    --sponsor-background: #dcb48f;
+    --sponsor-background-hover: #e8c6a6;
+    --sponsor-text: #2a1a0e;
     --status-warning: #f0b44c;
     --status-danger: #f97066;
     --diff-mine-bg: rgb(240 180 76 / 0.14);
@@ -150,6 +167,9 @@
   --callout-purple-bg: rgb(166 133 255 / 0.1);
   --callout-gray: #9ca3af;
   --callout-gray-bg: rgb(156 163 175 / 0.1);
+  --sponsor-background: #dcb48f;
+  --sponsor-background-hover: #e8c6a6;
+  --sponsor-text: #2a1a0e;
   --status-warning: #f0b44c;
   --status-danger: #f97066;
   --diff-mine-bg: rgb(240 180 76 / 0.14);

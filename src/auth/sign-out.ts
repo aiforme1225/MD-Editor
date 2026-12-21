@@ -5,6 +5,7 @@
  *
  * 注意：未上傳的草稿也會被清除；呼叫前要先讓使用者確認。
  */
+import { t } from '../i18n';
 import { revokeAccess } from './google';
 import { INDEX_DB_NAME, indexStore, noteCache } from '../index/store';
 import { OPLOG_DB_NAME, opLog } from '../sync/oplog';
@@ -78,14 +79,14 @@ function deleteDatabase(factory: IDBFactory, name: string, timeout: number): Pro
   return new Promise((resolve, reject) => {
     const request = factory.deleteDatabase(name);
     // blocked：還有分頁開著連線；收到通知後會關閉，等一下就會成功
-    const timer = setTimeout(() => reject(new Error('還有其他分頁正在使用')), timeout);
+    const timer = setTimeout(() => reject(new Error(t('還有其他分頁正在使用'))), timeout);
     request.onsuccess = () => {
       clearTimeout(timer);
       resolve();
     };
     request.onerror = () => {
       clearTimeout(timer);
-      reject(request.error ?? new Error('刪除失敗'));
+      reject(request.error ?? new Error(t('刪除失敗')));
     };
   });
 }
@@ -103,8 +104,8 @@ export async function signOutAndClear(token: string | null, deps: Partial<SignOu
   };
 
   // 先停用草稿並通知其他分頁，資料庫連線都關閉後才刪得掉
-  await attempt('本機草稿', d.stopDrafts);
-  await attempt('通知其他分頁', d.notifyOtherTabs);
+  await attempt(t('本機草稿'), d.stopDrafts);
+  await attempt(t('通知其他分頁'), d.notifyOtherTabs);
 
   let revoked = false;
   let revokeFailed = false;
@@ -119,7 +120,7 @@ export async function signOutAndClear(token: string | null, deps: Partial<SignOu
 
   const idb = d.indexedDB;
   if (idb) {
-    await attempt('本機草稿', async () => {
+    await attempt(t('本機草稿'), async () => {
       const names = typeof idb.databases === 'function' ? (await idb.databases()).map((db) => db.name) : [];
       // 不支援列出資料庫的瀏覽器（例如較舊的 Firefox）：至少刪除已知的三個（草稿、vault 索引、操作記錄）
       const all = new Set([DB_NAME, INDEX_DB_NAME, OPLOG_DB_NAME, ...names.filter((name): name is string => !!name)]);
@@ -127,12 +128,12 @@ export async function signOutAndClear(token: string | null, deps: Partial<SignOu
     });
   }
   // 這個網站的 localStorage／sessionStorage 只有 MD-Editor 在用，整個清掉
-  await attempt('介面偏好', () => d.localStorage?.clear());
-  await attempt('介面偏好', () => d.sessionStorage?.clear());
+  await attempt(t('介面偏好'), () => d.localStorage?.clear());
+  await attempt(t('介面偏好'), () => d.sessionStorage?.clear());
   const caches = d.caches;
-  if (caches) await attempt('離線快取', async () => void (await Promise.all((await caches.keys()).map((key) => caches.delete(key)))));
+  if (caches) await attempt(t('離線快取'), async () => void (await Promise.all((await caches.keys()).map((key) => caches.delete(key)))));
   const sw = d.serviceWorker;
-  if (sw) await attempt('離線快取', async () => void (await Promise.all((await sw.getRegistrations()).map((r) => r.unregister()))));
+  if (sw) await attempt(t('離線快取'), async () => void (await Promise.all((await sw.getRegistrations()).map((r) => r.unregister()))));
 
   return { revoked, revokeFailed, failed: [...new Set(failed)] };
 }

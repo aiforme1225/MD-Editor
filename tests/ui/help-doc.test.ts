@@ -1,10 +1,28 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { type Block, type Inline, parseHelpDoc, plainText, slugify } from '../../src/ui/help-doc';
 
-/** repo 根目錄的使用說明書（App 的 /help 顯示的就是這份） */
-const manual = readFileSync(fileURLToPath(new URL('../../使用說明書.md', import.meta.url)), 'utf8');
+const ROOT = new URL('../../', import.meta.url);
+const read = (file: string) => readFileSync(fileURLToPath(new URL(file, ROOT)), 'utf8');
+
+/** 各語言的使用說明書（App 的 /help 顯示的就是這幾份）與架站說明 */
+const DOCS = [
+  { lang: '中文', guide: '使用說明書.md', hosting: 'docs/架站說明.md' },
+  { lang: '英文', guide: 'docs/en/user-guide.md', hosting: 'docs/en/self-hosting.md' },
+  { lang: '日文', guide: 'docs/ja/user-guide.md', hosting: 'docs/ja/self-hosting.md' },
+  { lang: '韓文', guide: 'docs/ko/user-guide.md', hosting: 'docs/ko/self-hosting.md' },
+];
+
+/** 文件的骨架：標題層級、清單項目數、表格列數……，用來比對各語言的內容有沒有漏 */
+function outline(source: string): string[] {
+  return parseHelpDoc(source).blocks.map((block) => {
+    if (block.t === 'heading') return `h${block.level}`;
+    if (block.t === 'list') return `list ${block.items.length}`;
+    if (block.t === 'table') return `table ${block.head.length}x${block.rows.length}`;
+    return block.t;
+  });
+}
 
 /** 走過所有區塊與行內內容，收集連結 */
 function links(blocks: Block[]): string[] {
@@ -35,19 +53,38 @@ describe('使用說明頁（/help）', () => {
     expect(slugify('7. 儲存、離線與衝突')).toBe('7-儲存離線與衝突');
   });
 
-  it('說明書裡的每一個站內連結（#錨點）都找得到對應的標題', () => {
-    const doc = parseHelpDoc(manual);
-    const ids = new Set(headingIds(doc.blocks));
-    const anchors = links(doc.blocks).filter((href) => href.startsWith('#'));
-    expect(anchors.length).toBeGreaterThan(10);
-    for (const anchor of anchors) expect(ids, anchor).toContain(decodeURIComponent(anchor.slice(1)));
-  });
+  for (const { lang, guide, hosting } of DOCS) {
+    it(`${lang}：說明書與架站說明裡的每一個 #錨點 都找得到標題，連到的檔案都存在`, () => {
+      for (const file of [guide, hosting]) {
+        const source = read(file);
+        const doc = parseHelpDoc(source);
+        const ids = new Set(headingIds(doc.blocks));
+        const anchors = links(doc.blocks).filter((href) => href.startsWith('#'));
+        expect(anchors.length, file).toBeGreaterThan(10);
+        for (const anchor of anchors) expect(ids, `${file} ${anchor}`).toContain(decodeURIComponent(anchor.slice(1)));
+        // 相對連結（其他語言的版本等）：GitHub 上要打得開
+        for (const [, path] of source.matchAll(/\]\(((?!https?:)[^)#]+\.md)\)/g)) {
+          expect(existsSync(new URL(path!, new URL(file, ROOT))), `${file} → ${path}`).toBe(true);
+        }
+      }
+    });
 
-  it('側邊目錄列出每一章，不含「目錄」本身；開頭的目錄清單標成 toc', () => {
-    const doc = parseHelpDoc(manual);
-    expect(doc.chapters.length).toBeGreaterThanOrEqual(10);
-    expect(doc.chapters.map((chapter) => chapter.text)).not.toContain('目錄');
-    expect(doc.blocks.some((block) => block.t === 'list' && block.toc)).toBe(true);
+    it(`${lang}：側邊目錄列出每一章，不含「目錄」本身；開頭的目錄清單標成 toc`, () => {
+      const doc = parseHelpDoc(read(guide));
+      expect(doc.chapters.map((chapter) => parseInt(chapter.text, 10))).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
+      expect(doc.blocks.some((block) => block.t === 'list' && block.toc)).toBe(true);
+    });
+
+    it(`${lang}：章節、表格、程式碼區塊和中文版一致（沒有漏翻的段落）`, () => {
+      expect(outline(read(guide))).toEqual(outline(read(DOCS[0]!.guide)));
+      expect(outline(read(hosting))).toEqual(outline(read(DOCS[0]!.hosting)));
+    });
+  }
+
+  it('指向 repo 其他檔案的連結只顯示文字（網站上沒有那些檔案）', () => {
+    const doc = parseHelpDoc('看 [架站說明](docs/a.md) 與 [外部](https://example.com)');
+    expect(links(doc.blocks)).toEqual(['https://example.com']);
+    expect(plainText((doc.blocks[0] as { c: Inline[] }).c)).toBe('看 架站說明 與 外部');
   });
 
   it('提示框、表格、程式碼區塊、行內格式', () => {

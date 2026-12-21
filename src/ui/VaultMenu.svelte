@@ -5,6 +5,7 @@
   要加入新的 vault：從首頁「開啟 vault…」選擇，或從 Google Drive 開啟那個 vault 裡的任何一篇筆記，就會自動加進來（和使用說明書 8.7 一致）。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { Trash2, X } from '@lucide/svelte';
   import { onMount, tick } from 'svelte';
 
@@ -39,13 +40,13 @@
   bind:this={panel}
   class="panel"
   role="dialog"
-  aria-label="切換 vault"
+  aria-label={t('切換 vault')}
   tabindex="-1"
   onkeydown={(event) => event.key === 'Escape' && (event.preventDefault(), onclose())}
 >
   <header>
-    <h2>切換 vault</h2>
-    <button type="button" class="icon" aria-label="關閉" title="關閉（Esc）" onclick={onclose}>
+    <h2>{t('切換 vault')}</h2>
+    <button type="button" class="icon" aria-label={t('關閉')} title={t('關閉（Esc）')} onclick={onclose}>
       <X size={14} strokeWidth={1.75} aria-hidden="true" />
     </button>
   </header>
@@ -53,18 +54,18 @@
     {#each vaults as vault (vault.id)}
       <li class:current={vault.id === currentId}>
         <button type="button" class="open" disabled={vault.id === currentId} onclick={() => onopen(vault)}>
-          {vault.name}{#if vault.id === currentId}<span class="tag">目前</span>{/if}
+          {vault.name}{#if vault.id === currentId}<span class="tag">{t('目前')}</span>{/if}
         </button>
         {#if vault.id !== currentId}
           {#if confirming === vault.id}
-            <button type="button" class="text" onclick={() => onremove(vault)}>確定移除</button>
-            <button type="button" class="text" onclick={() => (confirming = null)}>取消</button>
+            <button type="button" class="text" onclick={() => onremove(vault)}>{t('確定移除')}</button>
+            <button type="button" class="text" onclick={() => (confirming = null)}>{t('取消')}</button>
           {:else}
             <button
               type="button"
               class="icon"
-              aria-label="從清單移除「{vault.name}」"
-              title="從清單移除（清除這台電腦上的索引，不會動到 Drive）"
+              aria-label={t('從清單移除「{0}」', vault.name)}
+              title={t('從清單移除（清除這台電腦上的索引，不會動到 Drive）')}
               onclick={() => (confirming = vault.id)}
             >
               <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -74,7 +75,7 @@
       </li>
     {/each}
   </ul>
-  <p class="hint">要加入其他 vault：回到首頁按「開啟 vault…」，或在 Google Drive 開啟那個 vault 裡的任何一篇筆記。</p>
+  <p class="hint">{t('要加入其他 vault：回到首頁按「開啟 vault…」，或在 Google Drive 開啟那個 vault 裡的任何一篇筆記。')}</p>
 </div>
 
 <style>

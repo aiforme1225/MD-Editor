@@ -3,6 +3,8 @@
  * 和 Obsidian 寬鬆，不符合規則的檔名會讓同步工具失敗或產生「(1)」副本。
  */
 
+import { t } from '../i18n';
+
 /** Windows 不允許的字元，以及會破壞 Obsidian 連結的字元（S-17）；要全部取代時用 g 旗標另建一份 */
 export const FORBIDDEN = /[\\/:*?"<>|#^[\]]/;
 /** Windows 保留名稱（不分大小寫，含副檔名也不行，例如 CON.md） */
@@ -62,18 +64,18 @@ export function findDuplicate(name: string, existing: readonly string[]): string
 export function describeProblem(problem: NameProblem): string {
   switch (problem.kind) {
     case 'empty':
-      return '檔名不能是空白';
+      return t('檔名不能是空白');
     case 'forbidden-char':
-      return `檔名不能包含「${problem.char}」（Windows 不允許，或會破壞 Obsidian 連結）`;
+      return t('檔名不能包含「{0}」（Windows 不允許，或會破壞 Obsidian 連結）', problem.char);
     case 'leading-dot':
-      return '檔名不能以「.」開頭（會變成隱藏檔）';
+      return t('檔名不能以「.」開頭（會變成隱藏檔）');
     case 'trailing':
-      return `檔名不能以${problem.char === ' ' ? '空白' : '「.」'}結尾`;
+      return t('檔名不能以{0}結尾', problem.char === ' ' ? t('空白') : t('「.」'));
     case 'reserved':
-      return '這是 Windows 保留的名稱，不能當檔名';
+      return t('這是 Windows 保留的名稱，不能當檔名');
     case 'too-long':
-      return '檔名太長';
+      return t('檔名太長');
     case 'duplicate':
-      return `同一個資料夾已經有「${problem.existing}」（只差大小寫也不行，電腦會當成同一個檔案）`;
+      return t('同一個資料夾已經有「{0}」（只差大小寫也不行，電腦會當成同一個檔案）', problem.existing);
   }
 }

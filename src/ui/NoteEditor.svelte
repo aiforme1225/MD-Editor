@@ -6,11 +6,13 @@
   設計方向見 DESIGN.md 與 .impeccable/surfaces/index-html.md。
 -->
 <script lang="ts">
+  import { dateLocale, t } from '../i18n';
   import { Compartment, type Extension } from '@codemirror/state';
   import { EditorView } from '@codemirror/view';
   import {
     BookOpen,
     ChevronDown,
+    Coffee,
     Command,
     Ellipsis,
     Eye,
@@ -85,6 +87,8 @@
   import ShortcutsDialog from './ShortcutsDialog.svelte';
   import { isShortcutsKey, SHORTCUTS_KEY, WELCOME_SHORTCUTS } from './shortcuts';
   import VaultMenu from './VaultMenu.svelte';
+  import SponsorLink from './SponsorLink.svelte';
+  import { sponsorUrl } from './sponsor';
   import ThemeMenu from './ThemeMenu.svelte';
   import MobilePopover from './MobilePopover.svelte';
   import { isTouchDevice, swipeCloses, trackVisualViewport } from './mobile';
@@ -477,18 +481,18 @@
   });
 
   const VAULT_HINT: Record<typeof vaultStatus, string> = {
-    loading: '正在往上層資料夾尋找 .obsidian，判定這篇筆記所屬的 vault',
-    files: '正在讀取 vault 的檔案清單；讀完後才能用 [[ 自動完成與 Ctrl＋點擊開啟連結',
-    ready: '這篇筆記所屬的 Obsidian vault',
+    loading: t('正在往上層資料夾尋找 .obsidian，判定這篇筆記所屬的 vault'),
+    files: t('正在讀取 vault 的檔案清單；讀完後才能用 [[ 自動完成與 Ctrl＋點擊開啟連結'),
+    ready: t('這篇筆記所屬的 Obsidian vault'),
     single:
-      '找不到 .obsidian 資料夾，以單檔模式開啟：可以編輯與儲存，但不能用 [[ 自動完成與開啟筆記連結。按「指定 vault…」可以手動選擇這篇筆記所屬的 vault。',
-    error: '判定 vault 或讀取檔案清單失敗，請重新整理頁面再試',
+      t('找不到 .obsidian 資料夾，以單檔模式開啟：可以編輯與儲存，但不能用 [[ 自動完成與開啟筆記連結。按「指定 vault…」可以手動選擇這篇筆記所屬的 vault。'),
+    error: t('判定 vault 或讀取檔案清單失敗，請重新整理頁面再試'),
   };
 
-  const THEMES: Record<ThemePref, { next: ThemePref; label: string }> = {
-    system: { next: 'light', label: '主題：跟隨系統' },
-    light: { next: 'dark', label: '主題：淺色' },
-    dark: { next: 'system', label: '主題：深色' },
+  const THEMES: Record<ThemePref, { next: ThemePref; label: string; name: string }> = {
+    system: { next: 'light', label: t('主題：跟隨系統'), name: t('跟隨系統') },
+    light: { next: 'dark', label: t('主題：淺色'), name: t('淺色') },
+    dark: { next: 'system', label: t('主題：深色'), name: t('深色') },
   };
 
   interface RemoteSnapshot {
@@ -503,8 +507,8 @@
   );
 
   const READ_ONLY_TEXT: Record<ReadOnlyReason, string> = {
-    binary: '這個檔案看起來是二進位檔，只能唯讀開啟。',
-    'invalid-utf8': '這個檔案不是 UTF-8 編碼，存檔可能損壞內容，只能唯讀開啟。',
+    binary: t('這個檔案看起來是二進位檔，只能唯讀開啟。'),
+    'invalid-utf8': t('這個檔案不是 UTF-8 編碼，存檔可能損壞內容，只能唯讀開啟。'),
   };
 
   onMount(() => {
@@ -619,7 +623,7 @@
       void setupVault();
     } catch (error) {
       phase = 'error';
-      message = `無法讀取這個檔案：${errorText(error)}`;
+      message = t('無法讀取這個檔案：{0}', errorText(error));
     }
   }
 
@@ -670,7 +674,7 @@
       onPasteFiles: pasteFiles,
       onOpenTag: (tag) => {
         if (!vault) {
-          showNotice('單檔模式：這篇筆記不在 Obsidian vault 裡，沒辦法搜尋標籤');
+          showNotice(t('單檔模式：這篇筆記不在 Obsidian vault 裡，沒辦法搜尋標籤'));
           return;
         }
         searchQuery = `tag:#${tag}`;
@@ -728,12 +732,12 @@
   /** 實際寫入 Drive：存檔前安全檢查（F-SAVE-9）→ 原地更新（F-SAVE-7） */
   async function performSave(text: string, { confirmed }: { confirmed: boolean }): Promise<SaveOutcome> {
     if (!meta && create && format) return createNote(text, create, format);
-    if (!meta || !format) return { kind: 'error', message: '這個檔案不能存檔' };
+    if (!meta || !format) return { kind: 'error', message: t('這個檔案不能存檔') };
     await vaultChecked;
     // 從快取顯示的筆記：跟 Drive 核對完才存（核對時發現 Drive 上較新，會改成請使用者比對）
     await Promise.all([cacheVerified, tabsChecked]);
-    if (protectedFile || readOnlyMode) return { kind: 'blocked', message: '這個檔案目前是唯讀，不會寫入 Drive。' };
-    if (otherTab !== null) return { kind: 'blocked', message: '這篇筆記正在另一個分頁編輯，這裡不會寫入 Drive。' };
+    if (protectedFile || readOnlyMode) return { kind: 'blocked', message: t('這個檔案目前是唯讀，不會寫入 Drive。') };
+    if (otherTab !== null) return { kind: 'blocked', message: t('這篇筆記正在另一個分頁編輯，這裡不會寫入 Drive。') };
     saveCount++;
     try {
       const remote = await drive.getMetadata(fileId);
@@ -754,8 +758,8 @@
         case 'block':
           if (guard.reason === 'remote-changed') return { kind: 'conflict' };
           // 無法向 Drive 確認版本：當成暫時的錯誤，自動重試
-          if (guard.reason === 'unverifiable') return { kind: 'error', message: '無法向 Drive 確認檔案版本' };
-          return { kind: 'error', message: '這個檔案目前不能存檔' };
+          if (guard.reason === 'unverifiable') return { kind: 'error', message: t('無法向 Drive 確認檔案版本') };
+          return { kind: 'error', message: t('這個檔案目前不能存檔') };
         case 'write': {
           const sizeBefore = meta.size;
           const encoded = encodeNote(text, format);
@@ -784,20 +788,20 @@
   async function createNote(text: string, note: NewNote, noteFormat: NoteFormat): Promise<SaveOutcome> {
     try {
       const problem = checkFileName(note.name);
-      if (problem) return { kind: 'blocked', message: `${describeProblem(problem)}，新筆記沒有建立。` };
+      if (problem) return { kind: 'blocked', message: t('{0}，新筆記沒有建立。', describeProblem(problem)) };
       // 新筆記的資料夾來自網址（可能被改過、或草稿留下的舊位置）：建立前直接向 Drive 確認
       // 在這個 vault 裡、不是 .obsidian 或隱藏資料夾、沒有同名資料夾（鐵則 S-1、S-18）
       const place = await verifyNoteFolder(drive, note.folderId, { vaultId: note.vaultId, manualRoots: new Set(prefs.manualVaults()) });
-      if (!place.ok) return { kind: 'blocked', message: `${place.message}，新筆記沒有建立。` };
+      if (!place.ok) return { kind: 'blocked', message: t('{0}，新筆記沒有建立。', place.message) };
       if (place.folderPath.normalize('NFC') !== note.folderPath.normalize('NFC')) {
         // 資料夾在這之後被改名或移動過：路徑不對，連結與分頁都會指錯地方
-        return { kind: 'blocked', message: `資料夾的位置已經變成「${place.folderPath || '根目錄'}」，新筆記沒有建立；請重新從檔案樹建立。` };
+        return { kind: 'blocked', message: t('資料夾的位置已經變成「{0}」，新筆記沒有建立；請重新從檔案樹建立。', place.folderPath || t('根目錄')) };
       }
       const siblings = await drive.listChildren(note.folderId);
       const duplicate = findDuplicate(note.name, siblings.map((file) => file.name));
       if (duplicate) {
         const message = describeProblem({ kind: 'duplicate', existing: duplicate });
-        return { kind: 'blocked', message: `${message}，新筆記沒有建立；你打的內容還在這裡，可以複製後到那篇筆記貼上。` };
+        return { kind: 'blocked', message: t('{0}，新筆記沒有建立；你打的內容還在這裡，可以複製後到那篇筆記貼上。', message) };
       }
       saveCount++;
       meta = await drive.createFile(note.name, note.folderId, encodeNote(text, noteFormat), 'text/markdown');
@@ -957,7 +961,7 @@
    */
   function jumpOnOpen(editor: EditorView, target: Jump): () => void {
     if (!jumpToAnchor(editor, target)) {
-      showNotice(`找不到「${target.heading ?? `^${target.block}`}」`);
+      showNotice(t('找不到「{0}」', target.heading ?? `^${target.block}`));
       return () => {};
     }
     const pos = editor.state.selection.main.head;
@@ -998,16 +1002,16 @@
   function openLink(link: Extract<LinkAt, { kind: 'note' }>) {
     const { target } = link;
     if (target.path === '') {
-      if (view && !jumpToAnchor(view, target)) showNotice(`找不到「${target.heading ?? `^${target.block}`}」`);
+      if (view && !jumpToAnchor(view, target)) showNotice(t('找不到「{0}」', target.heading ?? `^${target.block}`));
       return;
     }
     if (!vault || !listing || !linkIndex || vaultStatus !== 'ready') {
       showNotice(
         vaultStatus === 'single'
-          ? '單檔模式：這篇筆記不在 Obsidian vault 裡，無法開啟筆記連結'
+          ? t('單檔模式：這篇筆記不在 Obsidian vault 裡，無法開啟筆記連結')
           : vaultStatus === 'error'
-            ? '判定 vault 或讀取檔案清單失敗，請重新整理頁面再試'
-            : '正在讀取 vault 的檔案清單，請稍候再試',
+            ? t('判定 vault 或讀取檔案清單失敗，請重新整理頁面再試')
+            : t('正在讀取 vault 的檔案清單，請稍候再試'),
       );
       return;
     }
@@ -1018,12 +1022,12 @@
       return;
     }
     if (link.embed || /\.(?!md$)[^./]+$/i.test(target.path)) {
-      showNotice(`找不到「${target.path}」`);
+      showNotice(t('找不到「{0}」', target.path));
       return;
     }
     const plan = planNewNote(target.path, vault.filePath, settings, listing);
     if (!plan.ok) {
-      showNotice(`無法建立新筆記：${plan.message}`);
+      showNotice(t('無法建立新筆記：{0}', plan.message));
       return;
     }
     void openNewNote({ vaultId: vault.id, name: plan.name, folderId: plan.folderId, folderPath: plan.folderPath });
@@ -1033,7 +1037,7 @@
   class RemoteNotTextError extends Error {
     readonly md5: string | null;
     constructor(md5: string | null) {
-      super('Drive 上的版本無法以文字開啟（可能被別的工具改成其他編碼）');
+      super(t('Drive 上的版本無法以文字開啟（可能被別的工具改成其他編碼）'));
       this.md5 = md5;
     }
   }
@@ -1086,7 +1090,7 @@
     } catch (error) {
       if (error instanceof RemoteNotTextError) {
         unreadableRemote = error.md5;
-        showNotice('Drive 上這篇被別的裝置改過，但新版本不是 UTF-8 文字，無法在這裡載入；請在 Obsidian 確認。這裡不會覆蓋它。', 15000);
+        showNotice(t('Drive 上這篇被別的裝置改過，但新版本不是 UTF-8 文字，無法在這裡載入；請在 Obsidian 確認。這裡不會覆蓋它。'), 15000);
         return;
       }
       throw error;
@@ -1096,7 +1100,7 @@
     setBase(snapshot);
     saver.rebase(snapshot.text);
     replaceDocument(editor, snapshot.text, { addToHistory: false });
-    showNotice(`已載入其他裝置在 ${formatTime(new Date(snapshot.meta.modifiedTime ?? Date.now()))} 的修改`);
+    showNotice(t('已載入其他裝置在 {0} 的修改', formatTime(new Date(snapshot.meta.modifiedTime ?? Date.now()))));
   }
 
   /**
@@ -1134,7 +1138,7 @@
       fileName = snapshot.meta.name;
       saver.rebase(snapshot.text);
       replaceDocument(editor, snapshot.text, { addToHistory: false });
-      showNotice('已換成 Drive 上的最新版本');
+      showNotice(t('已換成 Drive 上的最新版本'));
     } catch {
       // 讀不到 Drive（離線等）：保留快取的內容
     } finally {
@@ -1161,6 +1165,11 @@
     if (view && fileId) prefs.setTabView(fileId, { pos: view.state.selection.main.head, scroll: view.scrollDOM.scrollTop });
     go();
     return true;
+  }
+
+  /** 換介面語言前先存回 Drive（換語言會重新載入頁面）；存不好就不換，leaveCurrent 會說明原因 */
+  async function changeLanguage(): Promise<boolean> {
+    return leaveThen(() => undefined);
   }
 
   /** 「跳到編輯區」：有筆記就把焦點放進編輯器，只開 vault 時放到歡迎畫面 */
@@ -1219,7 +1228,7 @@
     rescued = null;
     replaceDocument(view, text);
     view.focus();
-    showNotice('已找回你的修改，會照常存回 Drive');
+    showNotice(t('已找回你的修改，會照常存回 Drive'));
   }
 
   /** 衝突：使用手動合併的結果，存回 Drive */
@@ -1276,11 +1285,11 @@
   }
 
   function formatTime(date: Date): string {
-    return date.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+    return date.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   }
 
   function formatDateTime(date: Date): string {
-    return date.toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+    return date.toLocaleString(dateLocale(), { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   }
 
   async function reauth() {
@@ -1297,7 +1306,7 @@
     try {
       await action();
     } catch (error) {
-      resolveError = `${errorText(error)}。你的修改都還在，可以再試一次。`;
+      resolveError = t('{0}。你的修改都還在，可以再試一次。', errorText(error));
     } finally {
       resolving = false;
     }
@@ -1321,12 +1330,12 @@
   function toggleReadOnlyMode() {
     if (!readOnlyMode && autosave?.isPaused) {
       // 衝突、等待確認等：存不了，要先處理提示列
-      showNotice('這篇筆記有修改等你處理（見上方的提示列），處理完再切換成唯讀模式');
+      showNotice(t('這篇筆記有修改等你處理（見上方的提示列），處理完再切換成唯讀模式'));
       return;
     }
     if (!readOnlyMode && autosave && !autosave.isIdle) {
       autosave.saveNow();
-      showNotice('還有修改沒存回 Drive，存好之後再切換成唯讀模式');
+      showNotice(t('還有修改沒存回 Drive，存好之後再切換成唯讀模式'));
       return;
     }
     readOnlyMode = !readOnlyMode;
@@ -1385,7 +1394,7 @@
   function setToolbarVisible(value: boolean) {
     toolbarVisible = value;
     prefs.toolbarVisible = value;
-    if (!value) showNotice('已隱藏格式工具列；要再顯示，到「主題」面板或命令面板（Ctrl+P）');
+    if (!value) showNotice(t('已隱藏格式工具列；要再顯示，到「主題」面板或命令面板（Ctrl+P）'));
   }
 
   function setToolbarLayout(device: ToolbarDevice, layout: ToolbarLayout) {
@@ -1399,7 +1408,7 @@
     prefs.focusMode = value;
     if (value) {
       themeMenuOpen = false;
-      showNotice('專注模式：按 Ctrl+Alt+F 或右上角的按鈕回到一般畫面');
+      showNotice(t('專注模式：按 Ctrl+Alt+F 或右上角的按鈕回到一般畫面'));
     }
     requestAnimationFrame(() => view?.requestMeasure());
   }
@@ -1433,7 +1442,7 @@
     // 編輯器已經處理（上傳附件）或拒絕（唯讀等，已顯示原因）時，事件已被擋下
     if (!files || event.defaultPrevented) return;
     event.preventDefault();
-    if (!browsing) showNotice('要加入附件，請把檔案拖到筆記內容上');
+    if (!browsing) showNotice(t('要加入附件，請把檔案拖到筆記內容上'));
   }
 
   /** 分頁右鍵「關閉其他分頁」「關閉右側分頁」：目前的分頁被關掉時，先存好再換過去 */
@@ -1466,9 +1475,9 @@
     const text = stripMd(path || tab.title);
     try {
       await navigator.clipboard.writeText(text);
-      showNotice(`已複製路徑：${text}`);
+      showNotice(t('已複製路徑：{0}', text));
     } catch {
-      showNotice('瀏覽器不允許複製到剪貼簿');
+      showNotice(t('瀏覽器不允許複製到剪貼簿'));
     }
   }
 
@@ -1520,8 +1529,8 @@
   }
 
   function errorText(error: unknown): string {
-    if (error instanceof DriveError && error.status === 401) return '登入已過期，請重新整理頁面';
-    if (error instanceof DriveError && error.status === 404) return '找不到檔案，或這個帳號沒有權限';
+    if (error instanceof DriveError && error.status === 401) return t('登入已過期，請重新整理頁面');
+    if (error instanceof DriveError && error.status === 404) return t('找不到檔案，或這個帳號沒有權限');
     return error instanceof Error ? error.message : String(error);
   }
 
@@ -1593,7 +1602,7 @@
     if (vaultStatus === 'ready') {
       closeDrawers();
       switcherOpen = true;
-    } else showNotice(vault ? '正在讀取 vault 的檔案清單，請稍候再試' : '單檔模式：這篇筆記不在 Obsidian vault 裡，沒有快速切換');
+    } else showNotice(vault ? t('正在讀取 vault 的檔案清單，請稍候再試') : t('單檔模式：這篇筆記不在 Obsidian vault 裡，沒有快速切換'));
   }
 
   function openSearch() {
@@ -1725,7 +1734,7 @@
     if (!saver || (saver.isIdle && !saver.hasUnsavedChanges)) return true;
     if (saver.isPaused) {
       // 衝突、等待確認、登入過期等：存不了，不用等，直接請使用者先處理
-      showNotice('這篇筆記有修改等你處理（見上方的提示列），處理完再切換；或按 Ctrl＋點擊在新分頁開啟。');
+      showNotice(t('這篇筆記有修改等你處理（見上方的提示列），處理完再切換；或按 Ctrl＋點擊在新分頁開啟。'));
       return false;
     }
     if (saver.hasUnsavedChanges) void saver.saveNow();
@@ -1736,7 +1745,7 @@
       // 存檔時才發現衝突、要確認等：不用等滿 5 秒
       if (saver.isPaused) break;
     }
-    showNotice('這篇筆記還有修改沒存回 Drive，先不切換。等狀態列變成「已儲存」再試，或按 Ctrl＋點擊在新分頁開啟。');
+    showNotice(t('這篇筆記還有修改沒存回 Drive，先不切換。等狀態列變成「已儲存」再試，或按 Ctrl＋點擊在新分頁開啟。'));
     return false;
   }
 
@@ -1836,8 +1845,8 @@
   async function createInTree(kind: 'note' | 'folder', folder: FolderNode, input: string): Promise<string | null> {
     const info = vault;
     const current = listing;
-    if (!info || !current) return '正在讀取 vault 的檔案清單，請稍候再試';
-    if (readOnlyMode) return '唯讀模式中不能建立新的筆記或資料夾';
+    if (!info || !current) return t('正在讀取 vault 的檔案清單，請稍候再試');
+    if (readOnlyMode) return t('唯讀模式中不能建立新的筆記或資料夾');
     if (kind === 'note') {
       const plan = planNoteIn(folder.path, input, current);
       if (!plan.ok) return plan.message;
@@ -1855,7 +1864,7 @@
       // 立刻出現在檔案樹（不用等 Drive 的變更記錄）
       await vaultIndex?.addFolder(created.id, plan.folderPath);
     } catch (error) {
-      return `建立資料夾失敗：${errorText(error)}`;
+      return t('建立資料夾失敗：{0}', errorText(error));
     }
     return null;
   }
@@ -1864,8 +1873,8 @@
   function createFromSwitcher(name: string): string | null {
     const info = vault;
     const current = listing;
-    if (!info || !current) return '正在讀取 vault 的檔案清單，請稍候再試';
-    if (readOnlyMode) return '唯讀模式中不能建立新筆記';
+    if (!info || !current) return t('正在讀取 vault 的檔案清單，請稍候再試');
+    if (readOnlyMode) return t('唯讀模式中不能建立新筆記');
     const plan = planNewNote(name, info.filePath, settings, current);
     if (!plan.ok) return plan.message;
     switcherOpen = false;
@@ -1945,26 +1954,26 @@
     const list: PaletteCommand[] = [];
     if (vault) {
       list.push(
-        { id: 'quick-switcher', name: '快速切換：開啟筆記', shortcut: 'Ctrl+O', run: () => (switcherOpen = true) },
-        { id: 'search', name: '全文搜尋', shortcut: 'Ctrl+Shift+F', run: openSearch },
-        { id: 'toggle-left', name: sidebarOpen ? '收合左側欄' : '展開左側欄', shortcut: 'Ctrl+\\', run: toggleSidebar },
-        { id: 'file-tree', name: '顯示檔案樹', run: () => ((sidebarOpen = true), (prefs.sidebarOpen = true), setLeftTab('files')) },
+        { id: 'quick-switcher', name: t('快速切換：開啟筆記'), shortcut: 'Ctrl+O', run: () => (switcherOpen = true) },
+        { id: 'search', name: t('全文搜尋'), shortcut: 'Ctrl+Shift+F', run: openSearch },
+        { id: 'toggle-left', name: sidebarOpen ? t('收合左側欄') : t('展開左側欄'), shortcut: 'Ctrl+\\', run: toggleSidebar },
+        { id: 'file-tree', name: t('顯示檔案樹'), run: () => ((sidebarOpen = true), (prefs.sidebarOpen = true), setLeftTab('files')) },
       );
       list.push(
-        { id: 'daily-today', name: '日記：開啟今天的日記', run: openTodayNote },
-        { id: 'daily-prev', name: '日記：前一篇日記', run: () => openAdjacentDaily(-1) },
-        { id: 'daily-next', name: '日記：後一篇日記', run: () => openAdjacentDaily(1) },
+        { id: 'daily-today', name: t('日記：開啟今天的日記'), run: openTodayNote },
+        { id: 'daily-prev', name: t('日記：前一篇日記'), run: () => openAdjacentDaily(-1) },
+        { id: 'daily-next', name: t('日記：後一篇日記'), run: () => openAdjacentDaily(1) },
       );
       if (templateSettings.folder && !locked) {
-        list.push({ id: 'template', name: '範本：插入範本', run: () => (templatePickerOpen = true) });
+        list.push({ id: 'template', name: t('範本：插入範本'), run: () => (templatePickerOpen = true) });
       }
       if (shownTabs.length > 1) {
         list.push(
-          { id: 'tab-next', name: '下一個分頁', shortcut: 'Ctrl+Alt+→', run: () => stepTab(1) },
-          { id: 'tab-prev', name: '上一個分頁', shortcut: 'Ctrl+Alt+←', run: () => stepTab(-1) },
+          { id: 'tab-next', name: t('下一個分頁'), shortcut: 'Ctrl+Alt+→', run: () => stepTab(1) },
+          { id: 'tab-prev', name: t('上一個分頁'), shortcut: 'Ctrl+Alt+←', run: () => stepTab(-1) },
           {
             id: 'tab-close',
-            name: '關閉目前的分頁',
+            name: t('關閉目前的分頁'),
             shortcut: 'Ctrl+Alt+W',
             run: () => {
               const current = shownTabs.find((tab) => tab.id === (fileId || NEW_TAB));
@@ -1975,56 +1984,58 @@
       }
     }
     list.push(
-      { id: 'toggle-right', name: rightOpen ? '收合右側欄' : '展開右側欄', run: toggleRight },
-      { id: 'backlinks', name: '顯示反向連結', run: () => ((rightOpen = true), (prefs.rightOpen = true), setRightTab('backlinks')) },
-      { id: 'outline', name: '顯示大綱', run: () => ((rightOpen = true), (prefs.rightOpen = true), setRightTab('outline')) },
-      { id: 'properties', name: '顯示屬性', run: () => ((rightOpen = true), (prefs.rightOpen = true), setRightTab('properties')) },
-      { id: 'toggle-mode', name: mode === 'live' ? '切換到原始碼模式' : '切換到即時預覽', shortcut: 'Ctrl+E', run: toggleMode },
-      { id: 'toggle-reading', name: mode === 'reading' ? '離開閱讀模式' : '切換到閱讀模式', shortcut: 'Ctrl+Shift+E', run: toggleReading },
-      { id: 'theme', name: `切換主題（目前：${THEMES[theme].label.replace(/^主題：/, '')}）`, run: cycleTheme },
-      { id: 'theme-panel', name: '主題與字體大小…', run: () => (themeMenuOpen = true) },
-      { id: 'focus-mode', name: focusMode ? '離開專注模式' : '專注模式：只顯示筆記', shortcut: 'Ctrl+Alt+F', run: () => setFocusMode(!focusMode) },
-      { id: 'readable-width', name: readableWidth ? '筆記佔滿整個寬度（取消限制行寬）' : '限制行寬', run: () => setReadableWidth(!readableWidth) },
-      ...(narrow ? [] : [{ id: 'toolbar', name: toolbarVisible ? '隱藏格式工具列' : '顯示格式工具列', run: () => setToolbarVisible(!toolbarVisible) }]),
-      { id: 'toolbar-customize', name: '自訂格式工具列', run: () => (toolbarCustomizerOpen = true) },
-      { id: 'note-font-bigger', name: '放大筆記字體', run: () => setFontSizes(noteFontSize + 1, uiFontSize) },
-      { id: 'note-font-smaller', name: '縮小筆記字體', run: () => setFontSizes(noteFontSize - 1, uiFontSize) },
-      { id: 'ui-font-bigger', name: '放大介面字體', run: () => setFontSizes(noteFontSize, uiFontSize + 1) },
-      { id: 'ui-font-smaller', name: '縮小介面字體', run: () => setFontSizes(noteFontSize, uiFontSize - 1) },
-      { id: 'font-reset', name: '重設字體大小（筆記與介面）', run: () => setFontSizes(NOTE_FONT_RANGE.default, UI_FONT_RANGE.default) },
-      { id: 'find', name: '在這篇筆記中搜尋與取代', shortcut: 'Ctrl+F', run: () => view && (openSearchPanel(view), true) },
+      { id: 'toggle-right', name: rightOpen ? t('收合右側欄') : t('展開右側欄'), run: toggleRight },
+      { id: 'backlinks', name: t('顯示反向連結'), run: () => ((rightOpen = true), (prefs.rightOpen = true), setRightTab('backlinks')) },
+      { id: 'outline', name: t('顯示大綱'), run: () => ((rightOpen = true), (prefs.rightOpen = true), setRightTab('outline')) },
+      { id: 'properties', name: t('顯示屬性'), run: () => ((rightOpen = true), (prefs.rightOpen = true), setRightTab('properties')) },
+      { id: 'toggle-mode', name: mode === 'live' ? t('切換到原始碼模式') : t('切換到即時預覽'), shortcut: 'Ctrl+E', run: toggleMode },
+      { id: 'toggle-reading', name: mode === 'reading' ? t('離開閱讀模式') : t('切換到閱讀模式'), shortcut: 'Ctrl+Shift+E', run: toggleReading },
+      { id: 'theme', name: t('切換主題（目前：{0}）', THEMES[theme].name), run: cycleTheme },
+      { id: 'theme-panel', name: t('主題與字體大小…'), run: () => (themeMenuOpen = true) },
+      { id: 'focus-mode', name: focusMode ? t('離開專注模式') : t('專注模式：只顯示筆記'), shortcut: 'Ctrl+Alt+F', run: () => setFocusMode(!focusMode) },
+      { id: 'readable-width', name: readableWidth ? t('筆記佔滿整個寬度（取消限制行寬）') : t('限制行寬'), run: () => setReadableWidth(!readableWidth) },
+      ...(narrow ? [] : [{ id: 'toolbar', name: toolbarVisible ? t('隱藏格式工具列') : t('顯示格式工具列'), run: () => setToolbarVisible(!toolbarVisible) }]),
+      { id: 'toolbar-customize', name: t('自訂格式工具列'), run: () => (toolbarCustomizerOpen = true) },
+      { id: 'note-font-bigger', name: t('放大筆記字體'), run: () => setFontSizes(noteFontSize + 1, uiFontSize) },
+      { id: 'note-font-smaller', name: t('縮小筆記字體'), run: () => setFontSizes(noteFontSize - 1, uiFontSize) },
+      { id: 'ui-font-bigger', name: t('放大介面字體'), run: () => setFontSizes(noteFontSize, uiFontSize + 1) },
+      { id: 'ui-font-smaller', name: t('縮小介面字體'), run: () => setFontSizes(noteFontSize, uiFontSize - 1) },
+      { id: 'font-reset', name: t('重設字體大小（筆記與介面）'), run: () => setFontSizes(NOTE_FONT_RANGE.default, UI_FONT_RANGE.default) },
+      { id: 'find', name: t('在這篇筆記中搜尋與取代'), shortcut: 'Ctrl+F', run: () => view && (openSearchPanel(view), true) },
     );
     if (readOnlyReason === null) {
-      list.push({ id: 'read-only', name: readOnlyMode ? '關閉唯讀模式' : '開啟唯讀模式', run: toggleReadOnlyMode });
+      list.push({ id: 'read-only', name: readOnlyMode ? t('關閉唯讀模式') : t('開啟唯讀模式'), run: toggleReadOnlyMode });
     }
     // 只開 vault、還沒有筆記時，沒有存檔與格式命令
     if (!locked && !browsing) {
-      list.push({ id: 'save', name: '立即存回 Drive', shortcut: 'Ctrl+S', run: () => autosave?.saveNow() });
+      list.push({ id: 'save', name: t('立即存回 Drive'), shortcut: 'Ctrl+S', run: () => autosave?.saveNow() });
       list.push(...formatCommands(() => view));
     }
-    list.push({ id: 'oplog', name: '開啟操作記錄（MD-Editor 對 Drive 的寫入）', run: () => (opLogOpen = true) });
-    list.push({ id: 'shortcuts', name: '顯示快捷鍵一覽', shortcut: SHORTCUTS_KEY, run: () => (shortcutsOpen = true) });
+    list.push({ id: 'oplog', name: t('開啟操作記錄（MD-Editor 對 Drive 的寫入）'), run: () => (opLogOpen = true) });
+    list.push({ id: 'shortcuts', name: t('顯示快捷鍵一覽'), shortcut: SHORTCUTS_KEY, run: () => (shortcutsOpen = true) });
     // 使用說明另開瀏覽器分頁：不離開正在編輯的筆記
-    list.push({ id: 'help', name: '開啟使用說明（新分頁）', run: () => window.open('/help', '_blank', 'noopener') });
+    list.push({ id: 'language', name: t('介面語言…'), run: () => (themeMenuOpen = true) });
+    list.push({ id: 'sponsor', name: t('請我喝杯咖啡（贊助，在新分頁開啟）'), run: () => window.open(sponsorUrl(), '_blank', 'noopener,noreferrer') });
+    list.push({ id: 'help', name: t('開啟使用說明（新分頁）'), run: () => window.open('/help', '_blank', 'noopener') });
     // 回首頁：選別的 vault 或筆記（先存回 Drive，存不好就不離開）
     list.push({
       id: 'home',
-      name: '回首頁（開啟其他 vault 或筆記）',
+      name: t('回首頁（開啟其他 vault 或筆記）'),
       run: () => void goHome(),
     });
-    if (vault) list.push({ id: 'vaults', name: '切換 vault', run: () => (vaultMenuOpen = true) });
+    if (vault) list.push({ id: 'vaults', name: t('切換 vault'), run: () => (vaultMenuOpen = true) });
     list.push({
       id: 'public-computer',
-      name: publicComputer ? '關閉公用電腦模式（重新整理後生效）' : '開啟公用電腦模式：不在這台電腦保留筆記內容、索引、操作記錄（重新整理後生效）',
+      name: publicComputer ? t('關閉公用電腦模式（重新整理後生效）') : t('開啟公用電腦模式：不在這台電腦保留筆記內容、索引、操作記錄（重新整理後生效）'),
       run: () => {
         setPublicComputer(!publicComputer);
-        showNotice(publicComputer ? '已關閉公用電腦模式，重新整理頁面後生效' : '已開啟公用電腦模式，重新整理頁面後生效');
+        showNotice(publicComputer ? t('已關閉公用電腦模式，重新整理頁面後生效') : t('已開啟公用電腦模式，重新整理頁面後生效'));
       },
     });
     if (fileId) {
       list.push({
         id: 'open-in-drive',
-        name: '在 Google Drive 中開啟這篇（含版本記錄）',
+        name: t('在 Google Drive 中開啟這篇（含版本記錄）'),
         run: () => window.open(`https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view`, '_blank', 'noopener,noreferrer'),
       });
     }
@@ -2091,15 +2102,15 @@
    */
   function pasteFiles(files: File[], pos: number): boolean {
     if (locked) {
-      showNotice('這篇筆記目前是唯讀，不能貼上附件');
+      showNotice(t('這篇筆記目前是唯讀，不能貼上附件'));
       return true;
     }
     if (!vault || vaultStatus !== 'ready' || !listing) {
-      showNotice(vault ? '正在讀取 vault 的檔案清單，請稍候再貼上' : '單檔模式：這篇筆記不在 Obsidian vault 裡，不能上傳附件');
+      showNotice(vault ? t('正在讀取 vault 的檔案清單，請稍候再貼上') : t('單檔模式：這篇筆記不在 Obsidian vault 裡，不能上傳附件'));
       return true;
     }
     if (!fileId) {
-      showNotice('新筆記還沒建立：先打幾個字讓筆記建立好，再貼上附件');
+      showNotice(t('新筆記還沒建立：先打幾個字讓筆記建立好，再貼上附件'));
       return true;
     }
     const at = { pos };
@@ -2116,13 +2127,13 @@
     if (locked) {
       insertPoints.delete(at);
       pendingUpload = null;
-      showNotice('這篇筆記目前是唯讀，附件沒有上傳');
+      showNotice(t('這篇筆記目前是唯讀，附件沒有上傳'));
       return;
     }
     const folderPath = attachmentFolder(settings.attachmentFolderPath, info.filePath);
     if (folderPath === null) {
       insertPoints.delete(at);
-      showNotice(`Obsidian 的附件資料夾設定「${settings.attachmentFolderPath}」無法使用（不能是隱藏資料夾或 vault 外面）`);
+      showNotice(t('Obsidian 的附件資料夾設定「{0}」無法使用（不能是隱藏資料夾或 vault 外面）', settings.attachmentFolderPath));
       return;
     }
     let folderId = current.folders.get(folderPath);
@@ -2141,7 +2152,7 @@
       const existing = (await drive.listChildren(folderId)).map((item) => item.name);
       for (const file of files) {
         // 上傳途中改成唯讀：剩下的不再寫入（留在「重試」裡）
-        if (locked) throw new Error('這篇筆記已改成唯讀');
+        if (locked) throw new Error(t('這篇筆記已改成唯讀'));
         const extension = (file.type.split('/')[1] ?? 'png').replace('jpeg', 'jpg').replace('svg+xml', 'svg');
         // 剪貼簿裡的截圖沒有檔名（或是瀏覽器給的 image.png）：用 Obsidian 的命名
         const pasted = !file.name || /^image\.(png|jpe?g|gif|webp)$/i.test(file.name);
@@ -2174,7 +2185,7 @@
   /** 回傳最後一層的資料夾 ID 與實際路徑（沿用了只差大小寫的既有資料夾時，路徑用它的實際名稱） */
   async function createFolders(folderPath: string): Promise<{ id: string; path: string }> {
     const current = listing;
-    if (!current) throw new Error('vault 的檔案清單還沒讀完');
+    if (!current) throw new Error(t('vault 的檔案清單還沒讀完'));
     let parentPath = '';
     let parentId = current.folders.get('') ?? '';
     for (const part of folderPath.split('/')) {
@@ -2247,7 +2258,7 @@
   function openTodayNote() {
     const found = findDailyNote(treeFiles, dailySettings, new Date());
     if (found) void openFile(found, false);
-    else showNotice(`今天的日記「${dailyNotePath(dailySettings, new Date())}」還沒建立，請在 Obsidian 建立`);
+    else showNotice(t('今天的日記「{0}」還沒建立，請在 Obsidian 建立', dailyNotePath(dailySettings, new Date())));
   }
 
   /** 前一篇／後一篇已經存在的日記（F-PLUG-2）：目前這篇是日記時以它為準，否則以今天為準 */
@@ -2256,7 +2267,7 @@
     const from = (current && dateOfDailyNote(current, dailySettings)) || new Date();
     const found = adjacentDailyNote(treeFiles, dailySettings, from, step);
     if (found) void openFile(found, false);
-    else showNotice(step < 0 ? '一年內沒有更早的日記' : '一年內沒有更晚的日記');
+    else showNotice(step < 0 ? t('一年內沒有更早的日記') : t('一年內沒有更晚的日記'));
   }
 
   /**
@@ -2270,7 +2281,7 @@
     try {
       const decoded = decodeNote(await drive.download(file.id));
       if (!decoded.editable) {
-        showNotice(`範本「${titleOf(file.path)}」不是 UTF-8 文字，無法插入`);
+        showNotice(t('範本「{0}」不是 UTF-8 文字，無法插入', titleOf(file.path)));
         return;
       }
       // decodeNote 已經把換行統一成 LF
@@ -2279,7 +2290,7 @@
       editor.dispatch({ changes: { from: range.from, to: range.to, insert: text }, selection: { anchor: range.from + text.length }, userEvent: 'input.paste' });
       editor.focus();
     } catch (error) {
-      showNotice(`無法讀取範本：${errorText(error)}`);
+      showNotice(t('無法讀取範本：{0}', errorText(error)));
     }
   }
 
@@ -2302,13 +2313,13 @@
   async function openVaultPicker() {
     const parentId = meta?.parents?.[0];
     if (!parentId) {
-      showNotice('讀不到這篇筆記所在的資料夾，無法指定 vault');
+      showNotice(t('讀不到這篇筆記所在的資料夾，無法指定 vault'));
       return;
     }
     try {
       pickVault = await createDriveBrowser(drive).ancestors(parentId);
     } catch (error) {
-      showNotice(`讀不到這篇筆記所在的資料夾：${errorText(error)}`);
+      showNotice(t('讀不到這篇筆記所在的資料夾：{0}', errorText(error)));
     }
   }
 
@@ -2317,9 +2328,9 @@
    * 不在 Drive 建立任何檔案，F-VAULT-4），然後重新開啟這篇，就會判定為這個 vault。
    */
   async function chooseVaultForNote(folder: FolderCrumb, hasObsidian: boolean): Promise<string | null> {
-    if (!meta) return '這篇筆記還沒讀完';
-    if (!(await createDriveBrowser(drive).contains(folder.id, meta))) return `這篇筆記不在「${folder.name}」裡面，請選它的上層資料夾`;
-    if (!(await leaveCurrent())) return '這篇筆記還有修改沒存回 Drive，先等狀態列變成「已儲存」再試';
+    if (!meta) return t('這篇筆記還沒讀完');
+    if (!(await createDriveBrowser(drive).contains(folder.id, meta))) return t('這篇筆記不在「{0}」裡面，請選它的上層資料夾', folder.name);
+    if (!(await leaveCurrent())) return t('這篇筆記還有修改沒存回 Drive，先等狀態列變成「已儲存」再試');
     if (!hasObsidian) prefs.addManualVault(folder.id);
     pickVault = null;
     navigate(noteUrl({ vaultId: null, fileId, userId: open.userId, resourceKey: open.resourceKey }));
@@ -2330,13 +2341,13 @@
   function removeVault(target: { id: string; name: string }) {
     // 目前開著的 vault：索引還在背景更新，刪掉也會被寫回來，先切換到別的 vault 再移除
     if (target.id === vault?.id) {
-      showNotice(`「${target.name}」正開著，請先切換到別的 vault 或回首頁，再從清單移除`);
+      showNotice(t('「{0}」正開著，請先切換到別的 vault 或回首頁，再從清單移除', target.name));
       return;
     }
     prefs.forgetVault(target.id);
     recentVaults = prefs.recentVaults();
     void indexStore.deleteVault(target.id).catch(() => undefined);
-    showNotice(`已從清單移除「${target.name}」，並清除這台電腦上的索引`);
+    showNotice(t('已從清單移除「{0}」，並清除這台電腦上的索引', target.name));
   }
 
   function closeSwitcher() {
@@ -2387,64 +2398,64 @@
             class="vault-button"
             aria-haspopup="dialog"
             aria-expanded={vaultMenuOpen}
-            title="切換到其他 vault"
+            title={t('切換到其他 vault')}
             onclick={() => ((vaultMenuOpen = !vaultMenuOpen), (statusDetailsOpen = false))}
             onmousedown={(event) => vaultMenuOpen && event.stopPropagation()}
           >
-            vault：{vault.name}
+            {t('vault：{0}', vault.name)}
           </button>
-        {:else if vaultStatus === 'single'}單檔模式<button
+        {:else if vaultStatus === 'single'}{t('單檔模式')}<button
             type="button"
             class="vault-button pick"
-            title="手動選擇這篇筆記所屬的 vault"
+            title={t('手動選擇這篇筆記所屬的 vault')}
             onclick={() => void openVaultPicker()}
-          ><FolderSearch size={14} strokeWidth={1.75} aria-hidden="true" />指定 vault…</button
-          >{:else}正在判定 vault…{/if}
-        {#if vaultStatus === 'files'}（讀取檔案清單中）{:else if vaultStatus === 'error'}（檔案清單讀取失敗）{/if}
+          ><FolderSearch size={14} strokeWidth={1.75} aria-hidden="true" />{t('指定 vault…')}</button
+          >{:else}{t('正在判定 vault…')}{/if}
+        {#if vaultStatus === 'files'}{t('（讀取檔案清單中）')}{:else if vaultStatus === 'error'}{t('（檔案清單讀取失敗）')}{/if}
       </span>
       {#if publicComputer}
-        <span class="muted" title="公用電腦模式：筆記內容、索引、操作記錄和最近用過的 vault 都不留在這台電腦，關掉分頁就清除；用完仍請「登出並清除本機資料」">公用電腦模式</span>
+        <span class="muted" title={t('公用電腦模式：筆記內容、索引、操作記錄和最近用過的 vault 都不留在這台電腦，關掉分頁就清除；用完仍請「登出並清除本機資料」')}>{t('公用電腦模式')}</span>
       {/if}
       {#if uploading > 0}
-        <span class="muted indexing" title="正在上傳貼上的附件">
-          <LoaderCircle size={14} aria-hidden="true" />上傳附件中（{uploading}）
+        <span class="muted indexing" title={t('正在上傳貼上的附件')}>
+          <LoaderCircle size={14} aria-hidden="true" />{t('上傳附件中（{0}）', uploading)}
         </span>
       {/if}
       {#if indexProgress}
-        <span class="muted indexing" title="在背景建立 vault 索引，不影響編輯">
-          <LoaderCircle size={14} aria-hidden="true" />索引中 {indexProgress.done.toLocaleString('zh-TW')}/{indexProgress.total.toLocaleString('zh-TW')}
+        <span class="muted indexing" title={t('在背景建立 vault 索引，不影響編輯')}>
+          <LoaderCircle size={14} aria-hidden="true" />{t('索引中 {0}/{1}', indexProgress.done.toLocaleString(dateLocale()), indexProgress.total.toLocaleString(dateLocale()))}
         </span>
       {/if}
       {#if !browsing}
-        <span class="muted count" title="不含空白與換行；閱讀時間以每分鐘約 400 字估算">
-          {selectionCount > 0 ? `已選取 ${selectionCount.toLocaleString('zh-TW')} 字 / ` : ''}{charCount.toLocaleString('zh-TW')} 字{charCount > 0 ? ` · 約 ${readingMinutes(charCount)} 分鐘讀完` : ''}
+        <span class="muted count" title={t('不含空白與換行；閱讀時間以每分鐘約 400 字估算')}>
+          {t('{0}{1} 字{2}', selectionCount > 0 ? t('已選取 {0} 字 / ', selectionCount.toLocaleString(dateLocale())) : '', charCount.toLocaleString(dateLocale()), charCount > 0 ? t(' · 約 {0} 分鐘讀完', readingMinutes(charCount)) : '')}
         </span>
       {/if}
 {/snippet}
 
 {#if phase === 'loading'}
-  <main class="center"><p class="muted">正在從 Google Drive 讀取筆記…</p></main>
+  <main class="center"><p class="muted">{t('正在從 Google Drive 讀取筆記…')}</p></main>
 {:else if phase === 'error'}
   <main class="center">
     <p role="alert">{message}</p>
     <div class="error-actions">
-      <button type="button" class="text-button" onclick={() => location.reload()}>重新載入</button>
+      <button type="button" class="text-button" onclick={() => location.reload()}>{t('重新載入')}</button>
       <!-- 打不開這篇時的出路：回首頁選別的 vault 或筆記 -->
-      <a class="text-button" href="/">回首頁</a>
+      <a class="text-button" href="/">{t('回首頁')}</a>
     </div>
   </main>
 {:else}
   <div class="shell" class:editing={narrow && editing} class:focus={focusMode}>
     <!-- 跳到編輯區：鍵盤使用者不用先經過標題列、工具列、整棵檔案樹（平常看不到，按 Tab 才出現） -->
-    <button type="button" class="skip-link" onclick={focusMain}>跳到編輯區</button>
+    <button type="button" class="skip-link" onclick={focusMain}>{t('跳到編輯區')}</button>
     <header class="titlebar">
       <!-- 回首頁：先把這篇存回 Drive 再離開；Ctrl＋點擊或中鍵照瀏覽器的方式在新分頁開首頁（手機版收進「更多」選單） -->
       {#if !narrow}
       <a
         class="mode icon-only home-link"
         href="/"
-        title="回首頁（開啟其他 vault 或筆記）"
-        aria-label="回首頁"
+        title={t('回首頁（開啟其他 vault 或筆記）')}
+        aria-label={t('回首頁')}
         onclick={(event) => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
           event.preventDefault();
@@ -2459,8 +2470,8 @@
           type="button"
           class="mode icon-only"
           aria-pressed={sidebarOpen}
-          title={sidebarOpen ? '收合左側欄（Ctrl+\\）' : '展開左側欄（Ctrl+\\）'}
-          aria-label={sidebarOpen ? '收合左側欄' : '展開左側欄'}
+          title={sidebarOpen ? t('收合左側欄（Ctrl+\\）') : t('展開左側欄（Ctrl+\\）')}
+          aria-label={sidebarOpen ? t('收合左側欄') : t('展開左側欄')}
           onmousedown={(event) => event.preventDefault()}
           onclick={toggleSidebar}
         >
@@ -2472,8 +2483,8 @@
         <button
           type="button"
           class="mode icon-only"
-          title="快速開啟筆記（Ctrl+O）"
-          aria-label="快速開啟筆記"
+          title={t('快速開啟筆記（Ctrl+O）')}
+          aria-label={t('快速開啟筆記')}
           onmousedown={(event) => event.preventDefault()}
           onclick={openSwitcher}
         >
@@ -2487,7 +2498,7 @@
           class="note-title"
           aria-haspopup="dialog"
           aria-expanded={tabListOpen}
-          title="已開啟的筆記"
+          title={t('已開啟的筆記')}
           onmousedown={(event) => {
             event.preventDefault();
             if (tabListOpen) event.stopPropagation();
@@ -2495,7 +2506,7 @@
           onclick={() => (tabListOpen = !tabListOpen)}
         >
           <span class="name">{activeTitle}</span>
-          {#if shownTabs.length > 1}<span class="tab-count" aria-label="，共 {shownTabs.length} 篇">{shownTabs.length}</span>{/if}
+          {#if shownTabs.length > 1}<span class="tab-count" aria-label={t('，共 {0} 篇', shownTabs.length)}>{shownTabs.length}</span>{/if}
           <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />
         </button>
       {:else if vault && shownTabs.length > 0}
@@ -2514,10 +2525,12 @@
       {:else}
         <h1 title={fileName || vault?.name}>{fileName || vault?.name || ''}</h1>
       {/if}
+      <!-- 贊助（F-UI-17）：電腦版在標題列右側按鈕群的最左邊（2026-12-21 使用者要求從狀態列移上來）；手機版在「更多」選單 -->
+      {#if !narrow}<SponsorLink size="small" />{/if}
       {#if readOnlyReason === null && !browsing && (otherTab || protectedFile)}
         <!-- 筆記被鎖成唯讀（不是使用者開的唯讀模式）：顯示鎖頭與原因，不顯示「可編輯」，免得和狀態列的「唯讀」互相矛盾 -->
-        <span class="mode locked" title={protectedFile ? 'Obsidian 設定資料夾（.obsidian）裡的檔案只能唯讀' : '這篇筆記正在另一個分頁編輯，這裡先唯讀'}>
-          <Lock size={16} strokeWidth={1.75} aria-hidden="true" /><span>唯讀：{protectedFile ? '設定檔' : '另一個分頁編輯中'}</span>
+        <span class="mode locked" title={protectedFile ? t('Obsidian 設定資料夾（.obsidian）裡的檔案只能唯讀') : t('這篇筆記正在另一個分頁編輯，這裡先唯讀')}>
+          <Lock size={16} strokeWidth={1.75} aria-hidden="true" /><span>{t('唯讀：{0}', protectedFile ? t('設定檔') : t('另一個分頁編輯中'))}</span>
         </span>
       {:else if readOnlyReason === null && !browsing}
         <button
@@ -2525,14 +2538,14 @@
           class="mode"
           class:on={readOnlyMode}
           aria-pressed={readOnlyMode}
-          title="唯讀模式：開啟後只能瀏覽，不會寫入 Drive"
+          title={t('唯讀模式：開啟後只能瀏覽，不會寫入 Drive')}
           onmousedown={(event) => event.preventDefault()}
           onclick={toggleReadOnlyMode}
         >
           {#if readOnlyMode}
-            <Lock size={16} strokeWidth={1.75} aria-hidden="true" /><span>唯讀模式</span>
+            <Lock size={16} strokeWidth={1.75} aria-hidden="true" /><span>{t('唯讀模式')}</span>
           {:else}
-            <PencilLine size={16} strokeWidth={1.75} aria-hidden="true" /><span>可編輯</span>
+            <PencilLine size={16} strokeWidth={1.75} aria-hidden="true" /><span>{t('可編輯')}</span>
           {/if}
         </button>
       {/if}
@@ -2540,7 +2553,7 @@
       <button
         type="button"
         class="mode icon-only"
-        title="{THEMES[theme].label}（點一下調整深淺色與字體大小）"
+        title={t('{0}（點一下調整深淺色、語言與字體大小）', THEMES[theme].label)}
         aria-label={THEMES[theme].label}
         aria-haspopup="dialog"
         aria-expanded={themeMenuOpen}
@@ -2564,16 +2577,16 @@
       <button
         type="button"
         class="mode"
-        title="切換模式：即時預覽 → 原始碼 → 閱讀（Ctrl+E 切換即時預覽／原始碼，Ctrl+Shift+E 切換閱讀模式）"
+        title={t('切換模式：即時預覽 → 原始碼 → 閱讀（Ctrl+E 切換即時預覽／原始碼，Ctrl+Shift+E 切換閱讀模式）')}
         onmousedown={(event) => event.preventDefault()}
         onclick={cycleMode}
       >
         {#if mode === 'live'}
-          <Eye size={16} strokeWidth={1.75} aria-hidden="true" /><span>即時預覽</span>
+          <Eye size={16} strokeWidth={1.75} aria-hidden="true" /><span>{t('即時預覽')}</span>
         {:else if mode === 'source'}
-          <FileCode size={16} strokeWidth={1.75} aria-hidden="true" /><span>原始碼</span>
+          <FileCode size={16} strokeWidth={1.75} aria-hidden="true" /><span>{t('原始碼')}</span>
         {:else}
-          <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" /><span>閱讀</span>
+          <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" /><span>{t('閱讀')}</span>
         {/if}
       </button>
       {/if}
@@ -2590,8 +2603,8 @@
         type="button"
         class="mode icon-only"
         aria-pressed={rightOpen}
-        title={rightOpen ? '收合右側欄（反向連結、大綱）' : '展開右側欄（反向連結、大綱）'}
-        aria-label={rightOpen ? '收合右側欄' : '展開右側欄'}
+        title={rightOpen ? t('收合右側欄（反向連結、大綱）') : t('展開右側欄（反向連結、大綱）')}
+        aria-label={rightOpen ? t('收合右側欄') : t('展開右側欄')}
         onmousedown={(event) => event.preventDefault()}
         onclick={toggleRight}
       >
@@ -2604,8 +2617,8 @@
           class="mode icon-only"
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
-          title="更多"
-          aria-label="更多"
+          title={t('更多')}
+          aria-label={t('更多')}
           onmousedown={(event) => {
             event.preventDefault();
             if (moreOpen) event.stopPropagation();
@@ -2622,18 +2635,18 @@
       <aside
         class="sidebar left"
         style:width="{sidebarWidth}px"
-        aria-label="左側欄"
+        aria-label={t('左側欄')}
         ontouchstart={onDrawerTouchStart}
         ontouchend={(event) => onDrawerTouchEnd(event, 'left')}
       >
-        <div class="side-tabs" role="tablist" aria-label="左側欄" use:roving={{ selector: '[role=tab]' }}>
+        <div class="side-tabs" role="tablist" aria-label={t('左側欄')} use:roving={{ selector: '[role=tab]' }}>
           <button
             type="button"
             class="side-tab"
             role="tab"
             aria-selected={leftTab === 'files'}
-            title="檔案"
-            aria-label="檔案"
+            title={t('檔案')}
+            aria-label={t('檔案')}
             onclick={() => setLeftTab('files')}
           >
             <Folder size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -2643,8 +2656,8 @@
             class="side-tab"
             role="tab"
             aria-selected={leftTab === 'search'}
-            title="搜尋（Ctrl+Shift+F）"
-            aria-label="搜尋"
+            title={t('搜尋（Ctrl+Shift+F）')}
+            aria-label={t('搜尋')}
             onclick={openSearch}
           >
             <Search size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -2654,8 +2667,8 @@
             class="side-tab"
             role="tab"
             aria-selected={leftTab === 'bookmarks'}
-            title="書籤（Obsidian 的書籤，只能看）"
-            aria-label="書籤"
+            title={t('書籤（Obsidian 的書籤，只能看）')}
+            aria-label={t('書籤')}
             onclick={() => setLeftTab('bookmarks')}
           >
             <Bookmark size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -2699,7 +2712,7 @@
             }}
           />
         {:else}
-          <p class="sidebar-status muted">{vaultStatus === 'error' ? '檔案清單讀取失敗' : '正在讀取檔案清單…'}</p>
+          <p class="sidebar-status muted">{vaultStatus === 'error' ? t('檔案清單讀取失敗') : t('正在讀取檔案清單…')}</p>
         {/if}
       </aside>
       <!-- 可聚焦的分隔線（ARIA window splitter）：拖曳或左右方向鍵調整寬度 -->
@@ -2708,7 +2721,7 @@
         class="resizer"
         role="separator"
         aria-orientation="vertical"
-        aria-label="調整左側欄寬度"
+        aria-label={t('調整左側欄寬度')}
         aria-valuenow={sidebarWidth}
         aria-valuemin={MIN_SIDEBAR_WIDTH}
         aria-valuemax={MAX_SIDEBAR_WIDTH}
@@ -2719,7 +2732,7 @@
     {/if}
     {#if narrow && (sidebarOpen || rightOpen)}
       <!-- 窄螢幕的抽屜遮罩：點一下收起側欄（鍵盤使用者用標題列的側欄按鈕或 Ctrl+\） -->
-      <button type="button" class="drawer-scrim" tabindex="-1" aria-label="收起側欄" onclick={closeDrawers}></button>
+      <button type="button" class="drawer-scrim" tabindex="-1" aria-label={t('收起側欄')} onclick={closeDrawers}></button>
     {/if}
     <div class="main">
     {#if mode !== 'reading' && !browsing && !narrow && toolbarVisible && !focusMode}
@@ -2733,19 +2746,17 @@
         <History size={16} aria-hidden="true" />
         <p>
           {#if fileId}
-            這篇筆記有上次還沒存回 Drive 的修改（{formatDateTime(restoredAt)}，存在這台電腦上），已經還原在下方；Drive
-            上的版本在那之後沒有變動。要存回 Drive 嗎？直接繼續編輯也會存回。
+            {t('這篇筆記有上次還沒存回 Drive 的修改（{0}，存在這台電腦上），已經還原在下方；Drive 上的版本在那之後沒有變動。要存回 Drive 嗎？直接繼續編輯也會存回。', formatDateTime(restoredAt))}
           {:else}
-            這篇新筆記有上次打好、但還沒在 Drive 建立的內容（{formatDateTime(restoredAt)}，存在這台電腦上），已經還原在下方。要在
-            Drive 建立這篇筆記嗎？直接繼續編輯也會建立。
+            {t('這篇新筆記有上次打好、但還沒在 Drive 建立的內容（{0}，存在這台電腦上），已經還原在下方。要在 Drive 建立這篇筆記嗎？直接繼續編輯也會建立。', formatDateTime(restoredAt))}
           {/if}
         </p>
         <div class="actions">
           <button type="button" class="text-button" disabled={resolving} onclick={uploadDraft}>
-            {fileId ? '存回 Drive' : '建立筆記'}
+            {fileId ? t('存回 Drive') : t('建立筆記')}
           </button>
           <button type="button" class="text-button" disabled={resolving} onclick={discardDraft}>
-            {confirmDiscard ? '確定捨棄？' : '捨棄這些修改'}
+            {confirmDiscard ? t('確定捨棄？') : t('捨棄這些修改')}
           </button>
         </div>
       </div>
@@ -2754,15 +2765,14 @@
         <TriangleAlert size={16} aria-hidden="true" />
         <p>
           {#if restoredAt}
-            這篇筆記有上次還沒存回 Drive 的修改（{formatDateTime(restoredAt)}），已經還原在下方；但 Drive
-            上的版本在那之後被別的裝置改過了。為了不覆蓋任何一邊，已暫停自動儲存。
+            {t('這篇筆記有上次還沒存回 Drive 的修改（{0}），已經還原在下方；但 Drive 上的版本在那之後被別的裝置改過了。為了不覆蓋任何一邊，已暫停自動儲存。', formatDateTime(restoredAt))}
           {:else}
-            這篇筆記在你開啟之後，被別的裝置改過了。為了不覆蓋任何一邊，已暫停自動儲存；你的修改都還在這個頁面上。
-          {/if}<!-- 中文句子之間不留空白 -->比對兩個版本後，再決定要保留哪一個或手動合併。
+            {t('這篇筆記在你開啟之後，被別的裝置改過了。為了不覆蓋任何一邊，已暫停自動儲存；你的修改都還在這個頁面上。')}
+          {/if}<!-- 中文句子之間不留空白 -->{t('比對兩個版本後，再決定要保留哪一個或手動合併。')}
         </p>
         <div class="actions">
           <button type="button" class="text-button" disabled={resolving} onclick={openCompare}>
-            {resolving ? '正在下載 Drive 上的版本…' : '比對兩個版本'}
+            {resolving ? t('正在下載 Drive 上的版本…') : t('比對兩個版本')}
           </button>
         </div>
       </div>
@@ -2775,53 +2785,53 @@
       <div class="banner warning" role="alert">
         <TriangleAlert size={16} aria-hidden="true" />
         <p>
-          {status.reason === 'emptied'
-            ? '這次修改會把筆記存成空白。'
-            : `這次修改會刪掉約 ${Math.round(status.removedRatio * 100)}% 的內容。`}已暫停自動儲存；如果是不小心刪掉的，按 Ctrl+Z 復原即可。
+          {t('{0}已暫停自動儲存；如果是不小心刪掉的，按 Ctrl+Z 復原即可。', status.reason === 'emptied'
+            ? t('這次修改會把筆記存成空白。')
+            : t('這次修改會刪掉約 {0}% 的內容。', Math.round(status.removedRatio * 100)))}
         </p>
         <div class="actions">
-          <button type="button" class="text-button" onclick={() => autosave?.confirmAndSave()}>確定要存回 Drive</button>
+          <button type="button" class="text-button" onclick={() => autosave?.confirmAndSave()}>{t('確定要存回 Drive')}</button>
         </div>
       </div>
     {:else if status.kind === 'unauthorized'}
       <div class="banner danger" role="alert">
         <TriangleAlert size={16} aria-hidden="true" />
-        <p>登入已過期（約一小時會過期一次），已暫停自動儲存。重新登入不會離開這個頁面，你的修改都還在。</p>
+        <p>{t('登入已過期（約一小時會過期一次），已暫停自動儲存。重新登入不會離開這個頁面，你的修改都還在。')}</p>
         <div class="actions">
-          <button type="button" class="text-button" disabled={resolving} onclick={reauth}>重新登入</button>
+          <button type="button" class="text-button" disabled={resolving} onclick={reauth}>{t('重新登入')}</button>
         </div>
       </div>
     {:else if protectedFile}
       <div class="banner">
         <Lock size={16} aria-hidden="true" />
-        <p>這是 Obsidian 設定資料夾（.obsidian）裡的檔案。為了不影響 Obsidian，只能唯讀開啟。</p>
+        <p>{t('這是 Obsidian 設定資料夾（.obsidian）裡的檔案。為了不影響 Obsidian，只能唯讀開啟。')}</p>
       </div>
     {:else if otherTab}
       <div class="banner">
         <Lock size={16} aria-hidden="true" />
         <p>
           {otherTab === 'opened'
-            ? '這篇筆記已在另一個分頁編輯中，這裡先以唯讀顯示，避免兩個分頁互相覆蓋。'
-            : '已改在另一個分頁編輯這篇筆記，這裡改成唯讀；這裡之前的修改會照常存回 Drive。'}
+            ? t('這篇筆記已在另一個分頁編輯中，這裡先以唯讀顯示，避免兩個分頁互相覆蓋。')
+            : t('已改在另一個分頁編輯這篇筆記，這裡改成唯讀；這裡之前的修改會照常存回 Drive。')}
         </p>
         <div class="actions">
-          <button type="button" class="text-button" onclick={editHere}>改在這裡編輯</button>
+          <button type="button" class="text-button" onclick={editHere}>{t('改在這裡編輯')}</button>
         </div>
       </div>
     {:else if readOnlyMode}
       <div class="banner">
         <Lock size={16} aria-hidden="true" />
         <p>
-          唯讀模式：只能瀏覽，不會寫入 Drive。{#if hiddenDraft}這台電腦上有這篇筆記還沒上傳的修改，關閉唯讀模式後重新開啟這篇筆記即可處理。{/if}
+          {t('唯讀模式：只能瀏覽，不會寫入 Drive。')}{#if hiddenDraft}{t('這台電腦上有這篇筆記還沒上傳的修改，關閉唯讀模式後重新開啟這篇筆記即可處理。')}{/if}
         </p>
         <div class="actions">
-          <button type="button" class="text-button" onclick={toggleReadOnlyMode}>關閉唯讀模式</button>
+          <button type="button" class="text-button" onclick={toggleReadOnlyMode}>{t('關閉唯讀模式')}</button>
         </div>
       </div>
     {:else if mixedLineEndings && format}
       <div class="banner">
         <p>
-          這個檔案混用了不同的換行字元。存檔時整份檔案會統一成 {format.lineEnding === '\r\n' ? 'CRLF' : format.lineEnding === '\r' ? 'CR' : 'LF'}，沒修改的行的換行字元也可能改變（內容不受影響）。
+          {t('這個檔案混用了不同的換行字元。存檔時整份檔案會統一成 {0}，沒修改的行的換行字元也可能改變（內容不受影響）。', format.lineEnding === '\r\n' ? 'CRLF' : format.lineEnding === '\r' ? 'CR' : 'LF')}
         </p>
       </div>
     {/if}
@@ -2831,47 +2841,46 @@
         <TriangleAlert size={16} aria-hidden="true" />
         <p>
           {#if pendingUpload.reason === 'folder'}
-            Obsidian 設定的附件資料夾「{pendingUpload.folder || '（根目錄）'}」還不存在。要在 Drive 建立這個資料夾，再上傳 {pendingUpload.files.length}
-            個檔案嗎？
+            {t('Obsidian 設定的附件資料夾「{0}」還不存在。要在 Drive 建立這個資料夾，再上傳 {1} 個檔案嗎？', pendingUpload.folder || t('（根目錄）'), pendingUpload.files.length)}
           {:else}
-            有 {pendingUpload.files.length} 個附件沒有上傳成功（{pendingUpload.message}）。筆記內容沒有改變，可以重試。
+            {t('有 {0} 個附件沒有上傳成功（{1}）。筆記內容沒有改變，可以重試。', pendingUpload.files.length, pendingUpload.message)}
           {/if}
         </p>
         <div class="actions">
           <button type="button" class="text-button" onclick={() => pendingUpload && void uploadFiles(pendingUpload.files, pendingUpload.at, true)}>
-            {pendingUpload.reason === 'folder' ? '建立資料夾並上傳' : '重試'}
+            {pendingUpload.reason === 'folder' ? t('建立資料夾並上傳') : t('重試')}
           </button>
-          <button type="button" class="text-button" onclick={cancelUpload}>取消</button>
+          <button type="button" class="text-button" onclick={cancelUpload}>{t('取消')}</button>
         </div>
       </div>
     {/if}
 
     {#if browsing}
       <!-- 只開 vault（F-OPEN-10）：還沒選筆記 -->
-      <section class="welcome" aria-label="歡迎" tabindex="-1" bind:this={welcome}>
-        <h2>{vault?.name ?? '正在開啟 vault…'}</h2>
+      <section class="welcome" aria-label={t('歡迎')} tabindex="-1" bind:this={welcome}>
+        <h2>{vault?.name ?? t('正在開啟 vault…')}</h2>
         <p class="muted">
           {vaultStatus === 'error'
-            ? '讀取 vault 的檔案清單失敗，請重新整理頁面再試。'
+            ? t('讀取 vault 的檔案清單失敗，請重新整理頁面再試。')
             : touch
-              ? '從左側的檔案樹選一篇筆記，或點上方的搜尋圖示用名稱快速開啟。'
-              : '從左側的檔案樹選一篇筆記，或按 Ctrl+O 用名稱快速開啟。'}
+              ? t('從左側的檔案樹選一篇筆記，或點上方的搜尋圖示用名稱快速開啟。')
+              : t('從左側的檔案樹選一篇筆記，或按 Ctrl+O 用名稱快速開啟。')}
         </p>
         {#if vault}
           <div class="welcome-actions">
             <button type="button" class="text-button" disabled={vaultStatus !== 'ready'} onclick={() => (switcherOpen = true)}>
-              <Search size={16} strokeWidth={1.75} aria-hidden="true" />快速開啟筆記{touch ? '' : '（Ctrl+O）'}
+              <Search size={16} strokeWidth={1.75} aria-hidden="true" />{t('快速開啟筆記{0}', touch ? '' : t('（Ctrl+O）'))}
             </button>
             {#if !sidebarOpen}
               <button type="button" class="text-button" onclick={toggleSidebar}>
-                <PanelLeft size={16} strokeWidth={1.75} aria-hidden="true" />顯示檔案樹
+                <PanelLeft size={16} strokeWidth={1.75} aria-hidden="true" />{t('顯示檔案樹')}
               </button>
             {/if}
           </div>
           {#if recentFiles.length > 0}
             <!-- 最近開過的筆記：點一下就打開（Ctrl＋點擊開在新分頁） -->
             <section class="welcome-recent" aria-labelledby="welcome-recent-title">
-              <h3 id="welcome-recent-title">最近開過</h3>
+              <h3 id="welcome-recent-title">{t('最近開過')}</h3>
               <ul>
                 {#each recentFiles as file (file.id)}
                   <li>
@@ -2886,7 +2895,7 @@
             </section>
           {/if}
           <!-- 常用快捷鍵（第一次進來就看得到；最後一項是 Ctrl+/ 看全部） -->
-          <ul class="welcome-keys" aria-label="常用快捷鍵">
+          <ul class="welcome-keys" aria-label={t('常用快捷鍵')}>
             {#each WELCOME_SHORTCUTS as item (item.label)}
               <li>
                 <span class="combo">{#each item.keys as key, index (index)}{#if index > 0}<span class="plus" aria-hidden="true">+</span>{/if}<kbd>{key}</kbd>{/each}</span>
@@ -2901,13 +2910,13 @@
       {#if draggingFiles && !locked && fileId && vault}
         <!-- 拖曳檔案的提示：不擋滑鼠事件，檔案照樣放到編輯器（放在哪裡就插在哪裡） -->
         <div class="drop-hint" aria-hidden="true">
-          <p>放開以插入附件<small>上傳到 Obsidian 設定的附件資料夾，並在放下的位置插入連結</small></p>
+          <p>{t('放開以插入附件')}<small>{t('上傳到 Obsidian 設定的附件資料夾，並在放下的位置插入連結')}</small></p>
         </div>
       {/if}
       {#if narrow && mode === 'reading' && !locked}
         <!-- 手機先用閱讀模式開啟（F-UI-5）：點這裡才開始編輯 -->
         <button type="button" class="edit-fab" onclick={startEditing}>
-          <PencilLine size={18} strokeWidth={1.75} aria-hidden="true" />編輯
+          <PencilLine size={18} strokeWidth={1.75} aria-hidden="true" />{t('編輯')}
         </button>
       {/if}
     {/if}
@@ -2918,7 +2927,7 @@
         class="resizer"
         role="separator"
         aria-orientation="vertical"
-        aria-label="調整右側欄寬度"
+        aria-label={t('調整右側欄寬度')}
         aria-valuenow={rightWidth}
         aria-valuemin={MIN_SIDEBAR_WIDTH}
         aria-valuemax={MAX_SIDEBAR_WIDTH}
@@ -2929,7 +2938,7 @@
       <aside
         class="sidebar right"
         style:width="{rightWidth}px"
-        aria-label="右側欄"
+        aria-label={t('右側欄')}
         ontouchstart={onDrawerTouchStart}
         ontouchend={(event) => onDrawerTouchEnd(event, 'right')}
       >
@@ -2955,7 +2964,7 @@
     </div>
 
     {#if moreOpen && narrow}
-      <MobilePopover label="更多" onclose={() => (moreOpen = false)}>
+      <MobilePopover label={t('更多')} onclose={() => (moreOpen = false)}>
         <a
           class="item"
           href="/"
@@ -2965,22 +2974,25 @@
             void goHome();
           }}
         >
-          <House size={18} strokeWidth={1.75} aria-hidden="true" />回首頁
+          <House size={18} strokeWidth={1.75} aria-hidden="true" />{t('回首頁')}
         </a>
         <button type="button" class="item" onclick={() => ((moreOpen = false), (themeMenuOpen = true))}>
-          <SunMoon size={18} strokeWidth={1.75} aria-hidden="true" />主題與字體大小
+          <SunMoon size={18} strokeWidth={1.75} aria-hidden="true" />{t('主題、語言與字體大小')}
         </button>
         <button type="button" class="item" onclick={() => ((moreOpen = false), (switcherOpen = false), (paletteOpen = true))}>
-          <Command size={18} strokeWidth={1.75} aria-hidden="true" />命令面板
+          <Command size={18} strokeWidth={1.75} aria-hidden="true" />{t('命令面板')}
         </button>
         <button type="button" class="item" onclick={() => ((moreOpen = false), void signOut?.openDialog())}>
-          <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />登出並清除本機資料
+          <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />{t('登出並清除本機資料')}
         </button>
+        <a class="item sponsor-item" href={sponsorUrl()} target="_blank" rel="noopener noreferrer" onclick={() => (moreOpen = false)}>
+          <Coffee size={18} strokeWidth={2} aria-hidden="true" />{t('請我喝杯咖啡')}
+        </a>
       </MobilePopover>
     {/if}
 
     {#if tabListOpen && narrow}
-      <MobilePopover label="已開啟的筆記" onclose={() => (tabListOpen = false)}>
+      <MobilePopover label={t('已開啟的筆記')} onclose={() => (tabListOpen = false)}>
         <ul class="tab-list">
           {#each shownTabs as tab (tab.id)}
             {@const active = tab.id === (fileId || NEW_TAB)}
@@ -3001,8 +3013,8 @@
                 <button
                   type="button"
                   class="tab-close"
-                  aria-label="關閉「{tab.title}」"
-                  title="關閉"
+                  aria-label={t('關閉「{0}」', tab.title)}
+                  title={t('關閉')}
                   onclick={() => {
                     if (active) tabListOpen = false;
                     closeTabItem(tab);
@@ -3015,13 +3027,13 @@
           {/each}
         </ul>
         <button type="button" class="item" onclick={() => ((tabListOpen = false), openSwitcher())}>
-          <FileSearch size={18} strokeWidth={1.75} aria-hidden="true" />開啟其他筆記…
+          <FileSearch size={18} strokeWidth={1.75} aria-hidden="true" />{t('開啟其他筆記…')}
         </button>
       </MobilePopover>
     {/if}
 
     {#if statusDetailsOpen && narrow}
-      <MobilePopover label="詳細資訊" place="bottom" onclose={() => (statusDetailsOpen = false)}>
+      <MobilePopover label={t('詳細資訊')} place="bottom" onclose={() => (statusDetailsOpen = false)}>
         <div class="status-details">
           {@render statusExtras()}
         </div>
@@ -3044,6 +3056,7 @@
           toolbarCustomizerOpen = true;
         }}
         ontheme={setTheme}
+        onlanguage={changeLanguage}
         onnotesize={(size) => setFontSizes(size, uiFontSize)}
         onuisize={(size) => setFontSizes(noteFontSize, size)}
         onclose={() => (themeMenuOpen = false)}
@@ -3059,7 +3072,7 @@
         mode="vault"
         browser={createDriveBrowser(drive)}
         start={pickVault}
-        hint="選擇這篇筆記所屬的 vault 根目錄（這篇筆記所在的資料夾，或它的任何一個上層資料夾）。"
+        hint={t('選擇這篇筆記所屬的 vault 根目錄（這篇筆記所在的資料夾，或它的任何一個上層資料夾）。')}
         onpickvault={chooseVaultForNote}
         onclose={() => ((pickVault = null), view?.focus())}
       />
@@ -3100,10 +3113,10 @@
         files={templateFiles(treeFiles, templateSettings)}
         aliases={[]}
         recent={[]}
-        label="插入範本"
-        placeholder="輸入範本名稱"
+        label={t('插入範本')}
+        placeholder={t('輸入範本名稱')}
         onopen={(file) => void insertTemplate(file)}
-        oncreate={() => `範本資料夾「${templateSettings.folder ?? ''}」裡沒有這個範本`}
+        oncreate={() => t('範本資料夾「{0}」裡沒有這個範本', templateSettings.folder ?? '')}
         onclose={() => ((templatePickerOpen = false), view?.focus())}
       />
     {/if}
@@ -3126,10 +3139,10 @@
 
     {#if rescued !== null}
       <div class="notice rescue" role="status">
-        <p>已改用 Drive 上的版本。你剛才的修改還留在這個頁面，關閉分頁之前都可以找回。</p>
+        <p>{t('已改用 Drive 上的版本。你剛才的修改還留在這個頁面，關閉分頁之前都可以找回。')}</p>
         <div class="actions">
-          <button type="button" class="text-button" onclick={restoreRescued}>找回我的修改</button>
-          <button type="button" class="text-button" onclick={() => (rescued = null)}>不用了</button>
+          <button type="button" class="text-button" onclick={restoreRescued}>{t('找回我的修改')}</button>
+          <button type="button" class="text-button" onclick={() => (rescued = null)}>{t('不用了')}</button>
         </div>
       </div>
     {:else if notice}
@@ -3154,14 +3167,14 @@
     <footer class="statusbar">
       {#if browsing}
         <!-- 只開 vault、還沒有筆記：沒有「存檔」可言，不顯示「已儲存」以免誤會（操作記錄仍可從命令面板開啟） -->
-        <span class="muted no-note"><FileText size={14} strokeWidth={1.75} aria-hidden="true" />沒有開啟筆記</span>
+        <span class="muted no-note"><FileText size={14} strokeWidth={1.75} aria-hidden="true" />{t('沒有開啟筆記')}</span>
       {:else}
       <button
         type="button"
         class="safety"
         aria-haspopup="dialog"
         aria-expanded={opLogOpen}
-        title="點一下查看操作記錄：MD-Editor 對 Drive 做過的寫入"
+        title={t('點一下查看操作記錄：MD-Editor 對 Drive 做過的寫入')}
         onclick={() => (opLogOpen = !opLogOpen)}
         onmousedown={(event) => opLogOpen && event.stopPropagation()}
       >
@@ -3170,8 +3183,8 @@
       {/if}
       {#if narrow}
         {#if uploading > 0 || indexProgress}
-          <span class="muted indexing" title={uploading > 0 ? '正在上傳貼上的附件' : '在背景建立 vault 索引，不影響編輯'}>
-            <LoaderCircle size={14} aria-hidden="true" /><span class="sr-only">{uploading > 0 ? '上傳附件中' : '索引中'}</span>
+          <span class="muted indexing" title={uploading > 0 ? t('正在上傳貼上的附件') : t('在背景建立 vault 索引，不影響編輯')}>
+            <LoaderCircle size={14} aria-hidden="true" /><span class="sr-only">{uploading > 0 ? t('上傳附件中') : t('索引中')}</span>
           </span>
         {/if}
         <button
@@ -3179,8 +3192,8 @@
           class="details-button"
           aria-haspopup="dialog"
           aria-expanded={statusDetailsOpen}
-          aria-label="詳細資訊（vault、字數、索引進度）"
-          title="詳細資訊"
+          aria-label={t('詳細資訊（vault、字數、索引進度）')}
+          title={t('詳細資訊')}
           onmousedown={(event) => statusDetailsOpen && event.stopPropagation()}
           onclick={() => (statusDetailsOpen = !statusDetailsOpen)}
         >
@@ -3196,8 +3209,8 @@
         class="keys-button"
         aria-haspopup="dialog"
         aria-expanded={shortcutsOpen}
-        aria-label="快捷鍵一覽"
-        title="快捷鍵一覽（{SHORTCUTS_KEY}）"
+        aria-label={t('快捷鍵一覽')}
+        title={t('快捷鍵一覽（{0}）', SHORTCUTS_KEY)}
         onclick={() => (shortcutsOpen = true)}
       >
         <Keyboard size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -3209,8 +3222,8 @@
       <!-- 專注模式只留筆記，但安全狀態仍然看得到（招牌設計，存檔有問題時不能藏起來） -->
       <div class="focus-bar">
         {#if !browsing}<SafetyStatus {status} readOnly={locked} {lastSavedAt} localDraft={draftOk} />{/if}
-        <button type="button" class="focus-exit" title="離開專注模式（Ctrl+Alt+F）" onclick={() => setFocusMode(false)}>
-          <Minimize size={14} strokeWidth={1.75} aria-hidden="true" />離開專注模式
+        <button type="button" class="focus-exit" title={t('離開專注模式（Ctrl+Alt+F）')} onclick={() => setFocusMode(false)}>
+          <Minimize size={14} strokeWidth={1.75} aria-hidden="true" />{t('離開專注模式')}
         </button>
       </div>
     {/if}
@@ -4123,6 +4136,14 @@
   }
 
   /* 狀態列最右邊的快捷鍵按鈕：平常低調，滑鼠移上去才加底色 */
+  /* 手機「更多」選單的贊助項目：咖啡色底，和其他項目分得開 */
+  .shell :global(.item.sponsor-item),
+  .shell :global(.item.sponsor-item > svg) {
+    background: var(--sponsor-background);
+    color: var(--sponsor-text);
+    font-weight: 600;
+  }
+
   .keys-button {
     display: inline-grid;
     flex-shrink: 0;

@@ -7,6 +7,7 @@
  * - 其他附件（PDF 等）：顯示檔名，點擊在新分頁用 Drive 開啟
  * 游標所在的那一行顯示原文（和其他即時預覽語法一樣）。只顯示，從不改寫原文。
  */
+import { t } from '../i18n';
 import { syntaxTree } from '@codemirror/language';
 import { EditorState, Facet, type Range } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, hoverTooltip, ViewPlugin, type ViewUpdate, WidgetType } from '@codemirror/view';
@@ -155,7 +156,7 @@ class ImageWidget extends WidgetType {
       box.className = 'cm-embed-missing';
       view.requestMeasure();
     };
-    img.addEventListener('error', () => fail(`無法顯示圖片「${this.alt}」`));
+    img.addEventListener('error', () => fail(t('無法顯示圖片「{0}」', this.alt)));
     box.append(img);
     if (this.url) img.src = this.url;
     else if (this.file) {
@@ -163,7 +164,7 @@ class ImageWidget extends WidgetType {
       source
         ?.image(this.file)
         .then((url) => (img.src = url))
-        .catch(() => fail(`無法載入圖片「${this.file?.name ?? ''}」`));
+        .catch(() => fail(t('無法載入圖片「{0}」', this.file?.name ?? '')));
     }
     return box;
   }
@@ -190,7 +191,7 @@ class FileWidget extends WidgetType {
     chip.type = 'button';
     chip.className = 'cm-embed-file';
     chip.textContent = this.file.name;
-    chip.title = '在新分頁用 Google Drive 開啟';
+    chip.title = t('在新分頁用 Google Drive 開啟');
     chip.addEventListener('mousedown', (event) => event.preventDefault());
     chip.addEventListener('click', () => view.state.facet(embedSource)?.open(this.file, this.target, true));
     return chip;
@@ -260,7 +261,7 @@ class NoteWidget extends WidgetType {
     header.className = 'cm-embed-note-title';
     const sub = this.target.heading ? ` › ${this.target.heading}` : this.target.block ? ` › ^${this.target.block}` : '';
     header.textContent = `${stripMd(this.file.name)}${sub}`;
-    header.title = '開啟原筆記（Ctrl＋點擊在新分頁開啟）';
+    header.title = t('開啟原筆記（Ctrl＋點擊在新分頁開啟）');
     const source = view.state.facet(embedSource);
     header.addEventListener('mousedown', (event) => event.preventDefault());
     header.addEventListener('click', (event) => source?.open(this.file, this.target, event.ctrlKey || event.metaKey));
@@ -274,20 +275,20 @@ class NoteWidget extends WidgetType {
       view.requestMeasure();
     };
     if (this.chain.includes(this.file.id)) {
-      say('（循環嵌入：這篇筆記已經在上層嵌入過，不再展開）');
+      say(t('（循環嵌入：這篇筆記已經在上層嵌入過，不再展開）'));
       return box;
     }
     if (this.depth >= MAX_DEPTH) {
-      say('（嵌入超過 3 層，不再展開；點上方的名稱開啟）');
+      say(t('（嵌入超過 3 層，不再展開；點上方的名稱開啟）'));
       return box;
     }
-    say('載入中…');
+    say(t('載入中…'));
     source
       ?.note(this.file)
       .then((text) => {
         const section = sectionOf(text, this.target);
         if (section === null) {
-          say(`找不到「${this.target.heading ?? `^${this.target.block}`}」`);
+          say(t('找不到「{0}」', this.target.heading ?? `^${this.target.block}`));
           return;
         }
         body.textContent = '';
@@ -314,7 +315,7 @@ class NoteWidget extends WidgetType {
         });
         view.requestMeasure();
       })
-      .catch(() => say(`無法載入「${this.file.name}」`));
+      .catch(() => say(t('無法載入「{0}」', this.file.name)));
     return box;
   }
 

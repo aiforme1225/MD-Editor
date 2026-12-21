@@ -7,6 +7,7 @@
  * - 標題的 id 和 GitHub 的錨點規則相同，說明書裡的 `[第一次使用](#3-第一次使用)` 兩邊都能跳
  * 不碰 Drive。
  */
+import { t } from '../i18n';
 import { GFM, parser as baseParser } from '@lezer/markdown';
 import type { SyntaxNode } from '@lezer/common';
 
@@ -20,7 +21,8 @@ export type Inline =
 export type CalloutKind = 'note' | 'tip' | 'important' | 'warning' | 'caution';
 
 export type Block =
-  | { t: 'heading'; level: number; id: string; c: Inline[] }
+  /** toc：「目錄」標題本身（寬螢幕和清單一起藏起來） */
+  | { t: 'heading'; level: number; id: string; c: Inline[]; toc: boolean }
   | { t: 'p'; c: Inline[] }
   /** toc：說明書開頭的「目錄」清單（寬螢幕改用側邊目錄，這份就藏起來） */
   | { t: 'list'; ordered: boolean; start: number; items: Block[][]; toc: boolean }
@@ -37,15 +39,15 @@ export interface HelpDoc {
 
 /** 提示框的標題（GitHub alert 的五種類型） */
 export const CALLOUT_LABELS: Record<CalloutKind, string> = {
-  note: '說明',
-  tip: '小提示',
-  important: '重要',
-  warning: '注意',
-  caution: '小心',
+  note: t('說明'),
+  tip: t('小提示'),
+  important: t('重要'),
+  warning: t('注意'),
+  caution: t('小心'),
 };
 
-/** 「目錄」標題的文字：它後面的清單標成 toc */
-const TOC_HEADING = '目錄';
+/** 「目錄」標題的文字（四種語言的說明書）：它後面的清單標成 toc */
+const TOC_HEADINGS = new Set(['目錄', 'Contents', '目次', '목차']);
 
 const parser = baseParser.configure([GFM]);
 
@@ -136,7 +138,9 @@ export function parseHelpDoc(source: string): HelpDoc {
           const textFrom = marks[0]?.to ?? child.from;
           const textTo = marks[1]?.from ?? child.to;
           const label = inlines(child, textFrom, textTo, inTable);
-          out.push({ t: 'link', href, external: !href.startsWith('#'), c: label });
+          // 指向 repo 其他檔案的相對連結（例如各語言的說明書）：在 GitHub 上才打得開，這裡只顯示文字
+          if (!href.startsWith('#') && !/^https?:/.test(href)) out.push(...label);
+          else out.push({ t: 'link', href, external: !href.startsWith('#'), c: label });
           break;
         }
         case 'URL': {
@@ -176,7 +180,7 @@ export function parseHelpDoc(source: string): HelpDoc {
         const c = inlines(node);
         const text = plainText(c).trim();
         lastHeading = text;
-        out.push({ t: 'heading', level: Number(heading[1]), id: slugify(text), c });
+        out.push({ t: 'heading', level: Number(heading[1]), id: slugify(text), c, toc: TOC_HEADINGS.has(text) });
         continue;
       }
       switch (node.name) {
@@ -188,7 +192,7 @@ export function parseHelpDoc(source: string): HelpDoc {
           const ordered = node.name === 'OrderedList';
           const firstMark = node.firstChild?.getChild('ListMark');
           const start = ordered && firstMark ? parseInt(slice(firstMark.from, firstMark.to), 10) || 1 : 1;
-          const toc = lastHeading === TOC_HEADING;
+          const toc = TOC_HEADINGS.has(lastHeading);
           const items = node.getChildren('ListItem').map((item) => blocks(item));
           out.push({ t: 'list', ordered, start, items, toc });
           break;
@@ -247,6 +251,6 @@ export function parseHelpDoc(source: string): HelpDoc {
   const chapters = result
     .filter((block): block is Extract<Block, { t: 'heading' }> => block.t === 'heading' && block.level === 2)
     .map((block) => ({ id: block.id, text: plainText(block.c).trim() }))
-    .filter((chapter) => chapter.text !== TOC_HEADING);
+    .filter((chapter) => !TOC_HEADINGS.has(chapter.text));
   return { blocks: result, chapters };
 }

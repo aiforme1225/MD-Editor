@@ -4,6 +4,7 @@
   只是說明，不做任何事、不碰 Drive。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { X } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { SHORTCUT_GROUPS } from './shortcuts';
@@ -43,12 +44,12 @@
   }}
 >
   <header>
-    <h2 id="shortcuts-title">快捷鍵</h2>
-    <button type="button" class="icon" aria-label="關閉" title="關閉（Esc）" onclick={onclose}>
+    <h2 id="shortcuts-title">{t('快捷鍵')}</h2>
+    <button type="button" class="icon" aria-label={t('關閉')} title={t('關閉（Esc）')} onclick={onclose}>
       <X size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>
   </header>
-  <p class="hint">macOS 請把 Ctrl 換成 ⌘ Cmd。所有功能也都能從命令面板（Ctrl+P）找到。</p>
+  <p class="hint">{t('macOS 請把 Ctrl 換成 ⌘ Cmd。所有功能也都能從命令面板（Ctrl+P）找到。')}</p>
 
   <div class="groups">
     {#each SHORTCUT_GROUPS as group (group.title)}
@@ -61,7 +62,7 @@
               <dd>
                 <span class="combo">{#each item.keys as key, index (index)}{#if index > 0}<span class="plus" aria-hidden="true">+</span>{/if}<kbd>{key}</kbd>{/each}</span>
                 {#if item.alt}
-                  <span class="or">或</span>
+                  <span class="or">{t('或')}</span>
                   <span class="combo">{#each item.alt as key, index (index)}{#if index > 0}<span class="plus" aria-hidden="true">+</span>{/if}<kbd>{key}</kbd>{/each}</span>
                 {/if}
               </dd>

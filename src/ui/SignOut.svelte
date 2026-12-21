@@ -5,6 +5,7 @@
   撤銷授權失敗（登入過期）不擋住清除，改在首頁請使用者到 Google 帳戶移除授權。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { LogOut, TriangleAlert, X } from '@lucide/svelte';
   import { signOutAndClear } from '../auth/sign-out';
   import { type Draft, draftStore } from '../sync/drafts';
@@ -71,13 +72,13 @@
 <button
   type="button"
   class={iconOnly ? 'trigger icon-only' : 'trigger'}
-  title="登出並清除這台電腦上的 MD-Editor 資料（在別人的電腦上用完時）"
-  aria-label={iconOnly ? '登出並清除本機資料' : undefined}
+  title={t('登出並清除這台電腦上的 MD-Editor 資料（在別人的電腦上用完時）')}
+  aria-label={iconOnly ? t('登出並清除本機資料') : undefined}
   onmousedown={(event) => event.preventDefault()}
   onclick={openDialog}
 >
   <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
-  {#if !iconOnly}<span>登出並清除本機資料</span>{/if}
+  {#if !iconOnly}<span>{t('登出並清除本機資料')}</span>{/if}
 </button>
 {/if}
 
@@ -90,61 +91,61 @@
   }}
 >
   <header>
-    <h2 id="sign-out-title">登出並清除本機資料</h2>
-    <button type="button" class="icon-button" aria-label="取消" title="取消" disabled={busy} onclick={close}>
+    <h2 id="sign-out-title">{t('登出並清除本機資料')}</h2>
+    <button type="button" class="icon-button" aria-label={t('取消')} title={t('取消')} disabled={busy} onclick={close}>
       <X size={18} aria-hidden="true" />
     </button>
   </header>
 
   <div class="body">
-    <p>在別人的電腦上用完時使用。會做這些事：</p>
+    <p>{t('在別人的電腦上用完時使用。會做這些事：')}</p>
     <ul>
       {#if hasToken}
-        <li>撤銷 MD-Editor 存取你的 Google Drive 的授權</li>
+        <li>{t('撤銷 MD-Editor 存取你的 Google Drive 的授權')}</li>
       {/if}
-      <li>清除這個瀏覽器裡的 MD-Editor 資料：未上傳的草稿、介面偏好</li>
-      <li>關閉其他分頁中開著的筆記</li>
+      <li>{t('清除這個瀏覽器裡的 MD-Editor 資料：未上傳的草稿、介面偏好')}</li>
+      <li>{t('關閉其他分頁中開著的筆記')}</li>
     </ul>
-    <p class="muted">Drive 上的筆記不會有任何變動。</p>
+    <p class="muted">{t('Drive 上的筆記不會有任何變動。')}</p>
 
     {#if unsavedHere || drafts.length > 0}
       <div class="warning" role="alert">
         <TriangleAlert size={16} aria-hidden="true" />
         <div>
-          <p>以下修改還沒存回 Drive，清除後會遺失：</p>
+          <p>{t('以下修改還沒存回 Drive，清除後會遺失：')}</p>
           <ul>
-            {#if unsavedHere}<li>這個頁面的筆記</li>{/if}
+            {#if unsavedHere}<li>{t('這個頁面的筆記')}</li>{/if}
             {#each drafts as draft (draft.fileId)}
-              <li>{draft.name || '（未命名）'}</li>
+              <li>{draft.name || t('（未命名）')}</li>
             {/each}
           </ul>
-          <p>如果要保留，先取消，等狀態列顯示「已儲存」，或從首頁開啟草稿存回 Drive。</p>
+          <p>{t('如果要保留，先取消，等狀態列顯示「已儲存」，或從首頁開啟草稿存回 Drive。')}</p>
         </div>
       </div>
     {/if}
 
     <p class="muted">
       {#if hasToken}
-        撤銷授權後，Drive 的「開啟工具」選單也不會再出現 MD-Editor，之後要使用時，回到首頁按「用 Google 帳號登入」重新授權。
+        {t('撤銷授權後，Drive 的「開啟工具」選單也不會再出現 MD-Editor，之後要使用時，回到首頁按「用 Google 帳號登入」重新授權。')}
       {:else}
-        這個頁面沒有登入，無法撤銷授權；可以到
-        <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google 帳戶的「第三方連結」</a>
-        移除 MD-Editor 的存取權。
+        {t('這個頁面沒有登入，無法撤銷授權；可以到')}
+        <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">{t('Google 帳戶的「第三方連結」')}</a>
+        {t('移除 MD-Editor 的存取權。')}
       {/if}
-      Google 帳號本身不會登出，在別人的電腦上請記得另外登出 Google。
+      {t('Google 帳號本身不會登出，在別人的電腦上請記得另外登出 Google。')}
     </p>
 
     {#if failed.length > 0}
       <p class="error" role="alert">
-        以下項目沒有清除成功：{failed.join('、')}。請關閉其他 MD-Editor 分頁後再試一次（這個頁面已停止在本機暫存修改）。
+        {t('以下項目沒有清除成功：{0}。請關閉其他 MD-Editor 分頁後再試一次（這個頁面已停止在本機暫存修改）。', failed.join(t('、')))}
       </p>
     {/if}
   </div>
 
   <footer>
-    <button type="button" class="text-button" disabled={busy} onclick={close}>取消</button>
+    <button type="button" class="text-button" disabled={busy} onclick={close}>{t('取消')}</button>
     <button type="button" class="text-button danger" disabled={busy} onclick={confirm}>
-      {busy ? '正在清除…' : failed.length > 0 ? '再試一次' : '登出並清除'}
+      {busy ? t('正在清除…') : failed.length > 0 ? t('再試一次') : t('登出並清除')}
     </button>
   </footer>
 </dialog>

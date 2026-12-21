@@ -4,6 +4,7 @@
   點片段：開啟那篇並跳到那一行；Ctrl＋點擊或中鍵在新分頁開啟。搜尋邏輯見 index/search.ts；這個元件不呼叫 Drive。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { Search, X } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { isEmptyQuery, parseQuery, type SearchResult, searchNotes, segments } from '../index/search';
@@ -75,8 +76,8 @@
     <input
       bind:this={input}
       bind:value={query}
-      placeholder="搜尋所有筆記"
-      aria-label="搜尋所有筆記"
+      placeholder={t('搜尋所有筆記')}
+      aria-label={t('搜尋所有筆記')}
       spellcheck="false"
       autocomplete="off"
       oncompositionstart={() => (composing = true)}
@@ -86,22 +87,22 @@
       }}
     />
     {#if query}
-      <button type="button" class="clear" aria-label="清除搜尋文字" title="清除" onclick={() => ((query = ''), input?.focus())}>
+      <button type="button" class="clear" aria-label={t('清除搜尋文字')} title={t('清除')} onclick={() => ((query = ''), input?.focus())}>
         <X size={14} strokeWidth={1.75} aria-hidden="true" />
       </button>
     {/if}
   </label>
-  <p class="hint">可以用 <code>tag:#標籤</code>、<code>path:資料夾</code>、<code>"完整詞組"</code></p>
+  <p class="hint">{t('可以用')} <code>{t('tag:#標籤')}</code>{t('、')}<code>{t('path:資料夾')}</code>{t('、')}<code>{t('"完整詞組"')}</code></p>
 
   <div class="results" aria-live="polite">
     {#if isEmptyQuery(parsed)}
       <!-- 沒有輸入：不顯示結果 -->
     {:else if !contents}
-      <p class="status">正在讀取筆記內容…</p>
+      <p class="status">{t('正在讀取筆記內容…')}</p>
     {:else if results.length === 0}
-      <p class="status">找不到符合的筆記。</p>
+      <p class="status">{t('找不到符合的筆記。')}</p>
     {:else}
-      <p class="status">{results.length >= 100 ? '超過 100 篇，只列出前 100 篇' : `${results.length} 篇筆記`}</p>
+      <p class="status">{results.length >= 100 ? t('超過 100 篇，只列出前 100 篇') : t('{0} 篇筆記', results.length)}</p>
       {#each results as result (result.file.id)}
         <div class="result">
           <button
@@ -127,7 +128,7 @@
             </button>
           {/each}
           {#if result.count > result.snippets.length}
-            <span class="more">還有 {result.count - result.snippets.length} 處</span>
+            <span class="more">{t('還有 {0} 處', result.count - result.snippets.length)}</span>
           {/if}
         </div>
       {/each}

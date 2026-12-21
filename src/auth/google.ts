@@ -8,6 +8,8 @@
  *   不會離開頁面，未存的修改不會遺失。必須由使用者點擊觸發。
  */
 
+import { t } from '../i18n';
+
 export const SCOPES = [
   'https://www.googleapis.com/auth/drive',
   // 讓 App 出現在 Drive 的「開啟工具」選單（Phase 0 驗證 R1 用）
@@ -58,7 +60,7 @@ export function loadGis(): Promise<GoogleOAuth2> {
     const ready = () => {
       const oauth2 = window.google?.accounts?.oauth2;
       if (oauth2) resolve(oauth2);
-      else reject(new Error('Google 登入元件載入後找不到 oauth2'));
+      else reject(new Error(t('Google 登入元件載入後找不到 oauth2')));
     };
     if (window.google?.accounts?.oauth2) return ready();
     const script = document.createElement('script');
@@ -68,7 +70,7 @@ export function loadGis(): Promise<GoogleOAuth2> {
     script.onerror = () => {
       // 拿掉失敗的 <script>，下次重新插入一個新的
       script.remove();
-      reject(new Error('無法載入 Google 登入元件'));
+      reject(new Error(t('無法載入 Google 登入元件')));
     };
     document.head.append(script);
   });
@@ -100,16 +102,16 @@ export async function signIn(loginHint: string | null): Promise<Session> {
       ...(loginHint ? { login_hint: loginHint } : {}),
       callback: (response) => {
         if (response.error || !response.access_token) {
-          reject(new Error(response.error_description ?? response.error ?? '登入失敗'));
+          reject(new Error(response.error_description ?? response.error ?? t('登入失敗')));
           return;
         }
         if (!oauth2.hasGrantedAllScopes(response, SCOPES[0])) {
-          reject(new Error('沒有授予存取 Google Drive 的權限，無法開啟筆記'));
+          reject(new Error(t('沒有授予存取 Google Drive 的權限，無法開啟筆記')));
           return;
         }
         resolve({ token: response.access_token, expiresAt: Date.now() + (response.expires_in ?? 3600) * 1000 });
       },
-      error_callback: (error) => reject(new Error(error.message ?? `登入視窗錯誤：${error.type}`)),
+      error_callback: (error) => reject(new Error(error.message ?? t('登入視窗錯誤：{0}', error.type))),
     });
     client.requestAccessToken();
   });
@@ -124,14 +126,14 @@ export async function revokeAccess(token: string): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     oauth2.revoke(token, (response) => {
       if (response.successful) resolve();
-      else reject(new Error(response.error_description ?? response.error ?? '撤銷授權失敗'));
+      else reject(new Error(response.error_description ?? response.error ?? t('撤銷授權失敗')));
     });
   });
 }
 
 function clientId(): string {
   const id = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
-  if (!id) throw new Error('沒有設定 VITE_GOOGLE_CLIENT_ID');
+  if (!id) throw new Error(t('沒有設定 VITE_GOOGLE_CLIENT_ID'));
   return id;
 }
 
@@ -194,7 +196,7 @@ export function completeRedirectSignIn(hash: string): RedirectResult {
   }
 
   if (!expectedNonce || nonce !== expectedNonce) {
-    return { ok: false, error: '登入回應驗證失敗', needsInteraction: true, returnTo };
+    return { ok: false, error: t('登入回應驗證失敗'), needsInteraction: true, returnTo };
   }
 
   const error = params.get('error');
@@ -205,9 +207,9 @@ export function completeRedirectSignIn(hash: string): RedirectResult {
 
   const token = params.get('access_token');
   const granted = (params.get('scope') ?? '').split(' ');
-  if (!token) return { ok: false, error: '登入回應沒有存取權杖', needsInteraction: true, returnTo };
+  if (!token) return { ok: false, error: t('登入回應沒有存取權杖'), needsInteraction: true, returnTo };
   if (!granted.includes(SCOPES[0])) {
-    return { ok: false, error: '沒有授予存取 Google Drive 的權限，無法開啟筆記', needsInteraction: true, returnTo };
+    return { ok: false, error: t('沒有授予存取 Google Drive 的權限，無法開啟筆記'), needsInteraction: true, returnTo };
   }
   const expiresIn = Number(params.get('expires_in') ?? '3600');
   return { ok: true, session: { token, expiresAt: Date.now() + expiresIn * 1000 }, returnTo };

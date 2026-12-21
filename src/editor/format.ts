@@ -4,6 +4,7 @@
  * 每個指令都是 `(state) => TransactionSpec | null` 的純函式，不依賴畫面，方便單元測試；
  * 由 runFormat() 套用到編輯器。中文輸入法選字中、唯讀時不動作。
  */
+import { t } from '../i18n';
 import { ChangeSet, type ChangeSpec, EditorSelection, type EditorState, type Line, type SelectionRange, type TransactionSpec } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import { activeTableCell, runInTableCell } from './table-preview';
@@ -230,7 +231,7 @@ export const insertCallout: FormatCommand = (state) => {
 };
 
 export const insertTable: FormatCommand = (state) =>
-  insertBlock(state, '| ', ' | 欄位 |\n| --- | --- |\n|  |  |', '欄位');
+  insertBlock(state, '| ', t(' | 欄位 |\n| --- | --- |\n|  |  |'), t('欄位'));
 
 export const insertHorizontalRule: FormatCommand = (state) => insertBlock(state, '---\n', '');
 

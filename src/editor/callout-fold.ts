@@ -3,6 +3,7 @@
  * 收合時只顯示標題行，內容隱藏（游標移進內容時自動展開，才能編輯）。
  * 展開或收合只是畫面上的狀態，不會改寫 `+`、`-`（不修改原文，鐵則 S-6）。
  */
+import { t } from '../i18n';
 import { syntaxTree } from '@codemirror/language';
 import { type EditorState, type Range, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, type DecorationSet, EditorView, WidgetType } from '@codemirror/view';
@@ -48,9 +49,9 @@ class FoldButton extends WidgetType {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'cm-callout-fold';
-    button.textContent = this.folded ? '展開' : '收合';
+    button.textContent = this.folded ? t('展開') : t('收合');
     button.setAttribute('aria-expanded', String(!this.folded));
-    button.title = this.folded ? '展開這個 Callout' : '收合這個 Callout';
+    button.title = this.folded ? t('展開這個 Callout') : t('收合這個 Callout');
     button.addEventListener('mousedown', (event) => event.preventDefault());
     button.addEventListener('click', () => view.dispatch({ effects: toggleFold.of({ pos: this.pos, folded: !this.folded }) }));
     return button;

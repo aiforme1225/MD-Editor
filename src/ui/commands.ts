@@ -3,6 +3,7 @@
  * 命令本身（要做什麼）由編輯器主畫面提供；這裡只負責格式指令的清單、排序與「最近用過」。
  * 只整理資料，不碰 Drive。
  */
+import { t } from '../i18n';
 import type { EditorView } from '@codemirror/view';
 import { fuzzyScore } from '../editor/wikilink-complete';
 import {
@@ -49,39 +50,39 @@ export interface FormatTool {
 }
 
 export const FORMAT_TOOLS: readonly FormatTool[] = [
-  { id: 'heading-1', label: '標題 1', kind: 'format', command: toggleHeading(1) },
-  { id: 'heading-2', label: '標題 2', kind: 'format', command: toggleHeading(2) },
-  { id: 'heading-3', label: '標題 3', kind: 'format', command: toggleHeading(3) },
-  { id: 'heading-4', label: '標題 4', kind: 'format', command: toggleHeading(4) },
-  { id: 'heading-5', label: '標題 5', kind: 'format', command: toggleHeading(5) },
-  { id: 'heading-6', label: '標題 6', kind: 'format', command: toggleHeading(6) },
-  { id: 'bold', label: '粗體', kind: 'format', command: toggleBold, shortcut: 'Ctrl+B' },
-  { id: 'italic', label: '斜體', kind: 'format', command: toggleItalic, shortcut: 'Ctrl+I' },
-  { id: 'strikethrough', label: '刪除線', kind: 'format', command: toggleStrikethrough },
-  { id: 'highlight', label: '螢光標記', kind: 'format', command: toggleHighlight },
-  { id: 'inline-code', label: '行內程式碼', kind: 'format', command: toggleInlineCode },
-  { id: 'link', label: '連結', kind: 'insert', command: insertLink, shortcut: 'Ctrl+K' },
-  { id: 'bullet-list', label: '項目清單', kind: 'format', command: toggleBulletList },
-  { id: 'ordered-list', label: '編號清單', kind: 'format', command: toggleOrderedList },
-  { id: 'task-list', label: '待辦事項', kind: 'format', command: toggleTaskList },
-  { id: 'quote', label: '引用', kind: 'format', command: toggleQuote },
+  { id: 'heading-1', label: t('標題 1'), kind: 'format', command: toggleHeading(1) },
+  { id: 'heading-2', label: t('標題 2'), kind: 'format', command: toggleHeading(2) },
+  { id: 'heading-3', label: t('標題 3'), kind: 'format', command: toggleHeading(3) },
+  { id: 'heading-4', label: t('標題 4'), kind: 'format', command: toggleHeading(4) },
+  { id: 'heading-5', label: t('標題 5'), kind: 'format', command: toggleHeading(5) },
+  { id: 'heading-6', label: t('標題 6'), kind: 'format', command: toggleHeading(6) },
+  { id: 'bold', label: t('粗體'), kind: 'format', command: toggleBold, shortcut: 'Ctrl+B' },
+  { id: 'italic', label: t('斜體'), kind: 'format', command: toggleItalic, shortcut: 'Ctrl+I' },
+  { id: 'strikethrough', label: t('刪除線'), kind: 'format', command: toggleStrikethrough },
+  { id: 'highlight', label: t('螢光標記'), kind: 'format', command: toggleHighlight },
+  { id: 'inline-code', label: t('行內程式碼'), kind: 'format', command: toggleInlineCode },
+  { id: 'link', label: t('連結'), kind: 'insert', command: insertLink, shortcut: 'Ctrl+K' },
+  { id: 'bullet-list', label: t('項目清單'), kind: 'format', command: toggleBulletList },
+  { id: 'ordered-list', label: t('編號清單'), kind: 'format', command: toggleOrderedList },
+  { id: 'task-list', label: t('待辦事項'), kind: 'format', command: toggleTaskList },
+  { id: 'quote', label: t('引用'), kind: 'format', command: toggleQuote },
   { id: 'callout', label: 'Callout', kind: 'insert', command: insertCallout },
-  { id: 'code-block', label: '程式碼區塊', kind: 'insert', command: insertCodeBlock },
-  { id: 'table', label: '表格', kind: 'insert', command: insertTable },
-  { id: 'horizontal-rule', label: '分隔線', kind: 'insert', command: insertHorizontalRule },
+  { id: 'code-block', label: t('程式碼區塊'), kind: 'insert', command: insertCodeBlock },
+  { id: 'table', label: t('表格'), kind: 'insert', command: insertTable },
+  { id: 'horizontal-rule', label: t('分隔線'), kind: 'insert', command: insertHorizontalRule },
 ];
 
 /** 依 id 取出格式指令（工具列用）；id 打錯時直接丟出錯誤，開發時就會發現 */
 export function formatTool(id: string): FormatTool {
   const tool = FORMAT_TOOLS.find((item) => item.id === id);
-  if (!tool) throw new Error(`沒有格式指令 ${id}`);
+  if (!tool) throw new Error(t('沒有格式指令 {0}', id));
   return tool;
 }
 
 /** 命令面板上的名稱：「格式：粗體」「插入表格」「插入 Callout」（英文前面空一格） */
 export function paletteName(tool: Pick<FormatTool, 'label' | 'kind'>): string {
-  if (tool.kind === 'format') return `格式：${tool.label}`;
-  return /^[A-Za-z]/.test(tool.label) ? `插入 ${tool.label}` : `插入${tool.label}`;
+  if (tool.kind === 'format') return t('格式：{0}', tool.label);
+  return /^[A-Za-z]/.test(tool.label) ? t('插入 {0}', tool.label) : t('插入{0}', tool.label);
 }
 
 /** 和格式工具列相同的格式指令（唯讀時不列出） */

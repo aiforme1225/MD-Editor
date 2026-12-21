@@ -6,6 +6,7 @@
   只讀資料、呼叫上層傳進來的動作，不碰 Drive。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { Bookmark as BookmarkIcon, ChevronRight, FileText, Folder, Globe, Search } from '@lucide/svelte';
   import { type Bookmark, bookmarkLabel } from '../vault/bookmarks';
   import type { VaultFile } from '../vault/resolve';
@@ -48,21 +49,21 @@
     onopenfile(file, jump, event.ctrlKey || event.metaKey || event.button === 1);
   }
 
-  const OTHER_HINT = '這種書籤（例如關係圖）只能在 Obsidian 使用';
+  const OTHER_HINT = t('這種書籤（例如關係圖）只能在 Obsidian 使用');
 </script>
 
 <div class="pane">
   <div class="head">
-    <span>書籤</span>
-    <span class="hint" title="書籤存在 Obsidian 的設定裡，MD-Editor 只讀不寫；要新增、刪除或排序請在 Obsidian 操作">在 Obsidian 管理</span>
+    <span>{t('書籤')}</span>
+    <span class="hint" title={t('書籤存在 Obsidian 的設定裡，MD-Editor 只讀不寫；要新增、刪除或排序請在 Obsidian 操作')}>{t('在 Obsidian 管理')}</span>
   </div>
-  <div class="list" role="tree" aria-label="書籤" use:roving={{ selector: '.row:not([disabled])', orientation: 'vertical' }}>
+  <div class="list" role="tree" aria-label={t('書籤')} use:roving={{ selector: '.row:not([disabled])', orientation: 'vertical' }}>
     {#if status === 'loading' && items.length === 0}
-      <p class="empty">正在讀取書籤…</p>
+      <p class="empty">{t('正在讀取書籤…')}</p>
     {:else if status === 'error' && items.length === 0}
-      <p class="empty">讀取書籤失敗，切回這個分頁時會再試一次。</p>
+      <p class="empty">{t('讀取書籤失敗，切回這個分頁時會再試一次。')}</p>
     {:else if items.length === 0}
-      <p class="empty">還沒有書籤。在 Obsidian 加入書籤後會顯示在這裡。</p>
+      <p class="empty">{t('還沒有書籤。在 Obsidian 加入書籤後會顯示在這裡。')}</p>
     {:else}
       {@render list(items, '', 0)}
     {/if}
@@ -90,7 +91,7 @@
           role="treeitem"
           aria-selected="false"
           style:padding-left={indent}
-          title="{bookmark.path}（Ctrl＋點擊在新分頁開啟）"
+          title={t('{0}（Ctrl＋點擊在新分頁開啟）', bookmark.path)}
           onclick={(event) => openFile(event, file, bookmark)}
           onauxclick={(event) => event.button === 1 && openFile(event, file, bookmark)}
           onmousedown={(event) => event.button === 1 && event.preventDefault()}
@@ -99,24 +100,24 @@
           <span class="label">{bookmarkLabel(bookmark)}</span>
         </button>
       {:else}
-        <button type="button" class="row missing" role="treeitem" aria-selected="false" style:padding-left={indent} disabled title="找不到「{bookmark.path}」（可能已改名、移動或刪除）">
+        <button type="button" class="row missing" role="treeitem" aria-selected="false" style:padding-left={indent} disabled title={t('找不到「{0}」（可能已改名、移動或刪除）', bookmark.path)}>
           <FileText size={14} strokeWidth={1.75} aria-hidden="true" />
           <span class="label">{bookmarkLabel(bookmark)}</span>
-          <span class="note">找不到</span>
+          <span class="note">{t('找不到')}</span>
         </button>
       {/if}
     {:else if bookmark.kind === 'folder'}
-      <button type="button" class="row" role="treeitem" aria-selected="false" style:padding-left={indent} title="在檔案樹顯示「{bookmark.path}」" onclick={() => onfolder(bookmark.path)}>
+      <button type="button" class="row" role="treeitem" aria-selected="false" style:padding-left={indent} title={t('在檔案樹顯示「{0}」', bookmark.path)} onclick={() => onfolder(bookmark.path)}>
         <Folder size={14} strokeWidth={1.75} aria-hidden="true" />
         <span class="label">{bookmarkLabel(bookmark)}</span>
       </button>
     {:else if bookmark.kind === 'search'}
-      <button type="button" class="row" role="treeitem" aria-selected="false" style:padding-left={indent} title="全文搜尋「{bookmark.query}」（搜尋語法和 Obsidian 不完全相同）" onclick={() => onsearch(bookmark.query)}>
+      <button type="button" class="row" role="treeitem" aria-selected="false" style:padding-left={indent} title={t('全文搜尋「{0}」（搜尋語法和 Obsidian 不完全相同）', bookmark.query)} onclick={() => onsearch(bookmark.query)}>
         <Search size={14} strokeWidth={1.75} aria-hidden="true" />
         <span class="label">{bookmarkLabel(bookmark)}</span>
       </button>
     {:else if bookmark.kind === 'url'}
-      <button type="button" class="row" role="treeitem" aria-selected="false" style:padding-left={indent} title="在新分頁開啟 {bookmark.url}" onclick={() => window.open(bookmark.url, '_blank', 'noopener,noreferrer')}>
+      <button type="button" class="row" role="treeitem" aria-selected="false" style:padding-left={indent} title={t('在新分頁開啟 {0}', bookmark.url)} onclick={() => window.open(bookmark.url, '_blank', 'noopener,noreferrer')}>
         <Globe size={14} strokeWidth={1.75} aria-hidden="true" />
         <span class="label">{bookmarkLabel(bookmark)}</span>
       </button>
@@ -124,7 +125,7 @@
       <button type="button" class="row missing" role="treeitem" aria-selected="false" style:padding-left={indent} disabled title={OTHER_HINT}>
         <BookmarkIcon size={14} strokeWidth={1.75} aria-hidden="true" />
         <span class="label">{bookmarkLabel(bookmark)}</span>
-        <span class="note">只能在 Obsidian 使用</span>
+        <span class="note">{t('只能在 Obsidian 使用')}</span>
       </button>
     {/if}
   {/each}

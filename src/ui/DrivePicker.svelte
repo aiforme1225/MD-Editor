@@ -8,6 +8,7 @@
   用瀏覽器原生的 <dialog>（showModal）：焦點留在視窗內、後面的頁面不能操作、Esc 關閉，關閉後焦點回到原本的按鈕。
 -->
 <script lang="ts">
+  import { dateLocale, t } from '../i18n';
   import { ChevronRight, FileText, Folder, FolderOpen, LoaderCircle, Search, Vault, X } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import type { DriveBrowser, FolderCrumb, PickerEntry } from '../drive/picker';
@@ -34,7 +35,7 @@
     onclose: () => void;
   } = $props();
 
-  const MY_DRIVE: FolderCrumb = { id: 'root', name: '我的雲端硬碟' };
+  const MY_DRIVE: FolderCrumb = { id: 'root', name: t('我的雲端硬碟') };
 
   /** 起點：mine＝我的雲端硬碟（可以點進資料夾）、shared＝與我共用（最上層是共用清單，不是資料夾） */
   let source = $state<'mine' | 'shared'>('mine');
@@ -56,7 +57,7 @@
   let searchTimer: ReturnType<typeof setTimeout> | null = null;
 
   const current = $derived(path.at(-1) ?? null);
-  const title = $derived(mode === 'vault' ? '開啟 vault' : '開啟筆記');
+  const title = $derived(mode === 'vault' ? t('開啟 vault') : t('開啟筆記'));
   /** 選 vault 時只列出資料夾 */
   const shown = $derived(mode === 'vault' ? entries.filter((entry) => entry.kind === 'folder') : entries);
 
@@ -91,7 +92,7 @@
     } catch (failure) {
       if (id !== request) return;
       entries = [];
-      error = `讀取失敗：${failure instanceof Error ? failure.message : String(failure)}`;
+      error = t('讀取失敗：{0}', failure instanceof Error ? failure.message : String(failure));
     } finally {
       if (id === request) loading = false;
     }
@@ -141,7 +142,7 @@
     } catch (failure) {
       if (id !== request) return;
       entries = [];
-      error = `搜尋失敗：${failure instanceof Error ? failure.message : String(failure)}`;
+      error = t('搜尋失敗：{0}', failure instanceof Error ? failure.message : String(failure));
     } finally {
       if (id === request) {
         loading = false;
@@ -195,7 +196,7 @@
 
   function formatDate(value: string | undefined): string {
     if (!value) return '';
-    return new Date(value).toLocaleDateString('zh-TW', { year: 'numeric', month: 'numeric', day: 'numeric' });
+    return new Date(value).toLocaleDateString(dateLocale(), { year: 'numeric', month: 'numeric', day: 'numeric' });
   }
 </script>
 
@@ -215,32 +216,32 @@
 >
   <header>
     <h2>{title}</h2>
-    <button type="button" class="icon" aria-label="關閉" title="關閉（Esc）" onclick={onclose}>
+    <button type="button" class="icon" aria-label={t('關閉')} title={t('關閉（Esc）')} onclick={onclose}>
       <X size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>
   </header>
   {#if hint}<p class="hint">{hint}</p>{/if}
 
-  <div class="sources" role="tablist" aria-label="位置" use:roving={{ selector: '[role=tab]' }}>
-    <button type="button" role="tab" aria-selected={source === 'mine' && !query} onclick={() => setSource('mine')}>我的雲端硬碟</button>
-    <button type="button" role="tab" aria-selected={source === 'shared' && !query} onclick={() => setSource('shared')}>與我共用</button>
+  <div class="sources" role="tablist" aria-label={t('位置')} use:roving={{ selector: '[role=tab]' }}>
+    <button type="button" role="tab" aria-selected={source === 'mine' && !query} onclick={() => setSource('mine')}>{t('我的雲端硬碟')}</button>
+    <button type="button" role="tab" aria-selected={source === 'shared' && !query} onclick={() => setSource('shared')}>{t('與我共用')}</button>
   </div>
 
   <label class="search">
     <Search size={14} strokeWidth={1.75} aria-hidden="true" />
     <input
       type="search"
-      placeholder={mode === 'vault' ? '用名稱搜尋資料夾' : '用檔名搜尋筆記'}
-      aria-label={mode === 'vault' ? '用名稱搜尋資料夾' : '用檔名搜尋筆記'}
+      placeholder={mode === 'vault' ? t('用名稱搜尋資料夾') : t('用檔名搜尋筆記')}
+      aria-label={mode === 'vault' ? t('用名稱搜尋資料夾') : t('用檔名搜尋筆記')}
       bind:value={query}
       oninput={onSearchInput}
     />
   </label>
 
   {#if !query}
-    <nav class="crumbs" aria-label="目前位置">
+    <nav class="crumbs" aria-label={t('目前位置')}>
       {#if source === 'shared'}
-        <button type="button" class="crumb" disabled={path.length === 0} onclick={() => goTo(-1)}>與我共用</button>
+        <button type="button" class="crumb" disabled={path.length === 0} onclick={() => goTo(-1)}>{t('與我共用')}</button>
       {/if}
       {#each path as crumb, index (crumb.id)}
         {#if source === 'shared' || index > 0}<ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />{/if}
@@ -251,12 +252,12 @@
 
   <div class="list" aria-busy={loading}>
     {#if loading}
-      <p class="status"><LoaderCircle size={16} class="spin" aria-hidden="true" />{searching ? '搜尋中…' : '讀取中…'}</p>
+      <p class="status"><LoaderCircle size={16} class="spin" aria-hidden="true" />{searching ? t('搜尋中…') : t('讀取中…')}</p>
     {:else if error}
       <p class="status error" role="alert">{error}</p>
     {:else if shown.length === 0}
       <p class="status">
-        {query ? (mode === 'vault' ? '找不到名稱符合的資料夾' : '找不到檔名符合的筆記') : mode === 'vault' ? '這裡沒有子資料夾' : '這裡沒有資料夾或 .md 筆記'}
+        {query ? (mode === 'vault' ? t('找不到名稱符合的資料夾') : t('找不到檔名符合的筆記')) : mode === 'vault' ? t('這裡沒有子資料夾') : t('這裡沒有資料夾或 .md 筆記')}
       </p>
     {:else}
       <ul>
@@ -277,7 +278,7 @@
               {#if entry.kind === 'note' && entry.modifiedTime}<span class="date">{formatDate(entry.modifiedTime)}</span>{/if}
             </button>
             {#if mode === 'vault' && entry.isVault}
-              <button type="button" class="text" disabled={picking} onclick={() => void chooseVault(entry, true)}>開啟</button>
+              <button type="button" class="text" disabled={picking} onclick={() => void chooseVault(entry, true)}>{t('開啟')}</button>
             {/if}
           </li>
         {/each}
@@ -291,22 +292,21 @@
       {#if confirming}
         <div class="confirm" role="alert">
           <p>
-            「{confirming.name}」裡沒有 <code>.obsidian</code>，不是 Obsidian vault。要把它當作 vault 開啟嗎？連結會用 Obsidian
-            的預設規則；App 不會在這個資料夾建立 <code>.obsidian</code> 或任何檔案，只記在這台電腦上。
+            {t('「{0}」裡沒有', confirming.name)} <code>.obsidian</code>{t('，不是 Obsidian vault。要把它當作 vault 開啟嗎？連結會用 Obsidian 的預設規則；App 不會在這個資料夾建立')} <code>.obsidian</code> {t('或任何檔案，只記在這台電腦上。')}
           </p>
           <div class="actions">
-            <button type="button" class="primary" disabled={picking} onclick={() => confirming && void chooseVault(confirming, false)}>確定開啟</button>
-            <button type="button" class="text" onclick={() => (confirming = null)}>取消</button>
+            <button type="button" class="primary" disabled={picking} onclick={() => confirming && void chooseVault(confirming, false)}>{t('確定開啟')}</button>
+            <button type="button" class="text" onclick={() => (confirming = null)}>{t('取消')}</button>
           </div>
         </div>
       {:else if current && current.id !== MY_DRIVE.id}
         <button type="button" class="primary" disabled={picking || loading} onclick={() => current && void chooseVault(current, null)}>
-          <FolderOpen size={16} strokeWidth={1.75} aria-hidden="true" />把「{current.name}」當作 vault 開啟
+          <FolderOpen size={16} strokeWidth={1.75} aria-hidden="true" />{t('把「{0}」當作 vault 開啟', current.name)}
         </button>
       {:else}
         <!-- 整個雲端硬碟不能當作 vault：索引會掃描所有檔案 -->
         <p class="status">
-          {source === 'shared' ? '點進一個共用的資料夾，再選擇它當作 vault。' : '點進 vault 所在的資料夾，或直接按標有「vault」的資料夾旁的「開啟」。'}
+          {source === 'shared' ? t('點進一個共用的資料夾，再選擇它當作 vault。') : t('點進 vault 所在的資料夾，或直接按標有「vault」的資料夾旁的「開啟」。')}
         </p>
       {/if}
     </footer>

@@ -1,7 +1,7 @@
 {
   "name": "md-editor",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "在 Google Drive 網頁版直接開啟並編輯 Obsidian 筆記的瀏覽器編輯器",
   "type": "module",
   "engines": {

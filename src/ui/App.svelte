@@ -15,6 +15,7 @@
   .impeccable/surfaces/index-html.md，Phase 1 再實作。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { onMount } from 'svelte';
   import { beginRedirectSignIn, CALLBACK_PATH, completeRedirectSignIn, type Session } from '../auth/google';
   import { onSignedOutElsewhere } from '../auth/sign-out';
@@ -91,17 +92,17 @@
 {#if signedOutElsewhere}
   <main>
     <h1>MD-Editor</h1>
-    <p class="result" role="status">已在另一個分頁登出並清除這台電腦上的 MD-Editor 資料，這個分頁的筆記已關閉。</p>
-    <a class="button" href="/">回到首頁</a>
+    <p class="result" role="status">{t('已在另一個分頁登出並清除這台電腦上的 MD-Editor 資料，這個分頁的筆記已關閉。')}</p>
+    <a class="button" href="/">{t('回到首頁')}</a>
   </main>
 {:else if route.kind === 'help'}
-  <!-- 使用說明：說明書打包在另一個檔案，只有打開這頁才下載 -->
-  {#await import('./Help.svelte') then { default: Help }}
-    <Help {navigate} />
+  <!-- 使用說明：說明書（每種語言一份）打包在另外的檔案，只有打開這頁才下載 -->
+  {#await Promise.all([import('./Help.svelte'), import('./help-manual').then((module) => module.loadManual())]) then [{ default: Help }, manual]}
+    <Help {navigate} {manual} />
   {:catch}
     <main>
-      <p class="result" role="alert">使用說明載入失敗，請檢查網路後重新整理。</p>
-      <a class="button" href="/">回到首頁</a>
+      <p class="result" role="alert">{t('使用說明載入失敗，請檢查網路後重新整理。')}</p>
+      <a class="button" href="/">{t('回到首頁')}</a>
     </main>
   {/await}
 {:else if openState && session && route.kind === 'drive-new'}
@@ -125,13 +126,13 @@
     <h1>MD-Editor</h1>
     {#if authProblem}
       {#if authProblem.needsInteraction}
-        <p>第一次使用，或 Google 帳號已登出時，需要登入並授權存取 Google Drive。</p>
+        <p>{t('第一次使用，或 Google 帳號已登出時，需要登入並授權存取 Google Drive。')}</p>
       {:else}
-        <p class="result" role="alert">登入失敗：{authProblem.error}。</p>
+        <p class="result" role="alert">{t('登入失敗：{0}。', authProblem.error)}</p>
       {/if}
-      <button type="button" onclick={() => redirectSignIn(false)}>用 Google 帳號登入</button>
+      <button type="button" onclick={() => redirectSignIn(false)}>{t('用 Google 帳號登入')}</button>
     {:else}
-      <p>正在登入 Google…</p>
+      <p>{t('正在登入 Google…')}</p>
     {/if}
   </main>
 {:else}

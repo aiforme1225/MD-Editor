@@ -4,6 +4,8 @@
  * {"ids":["<fileId>"],"action":"open","userId":"<userId>","resourceKeys":{"<fileId>":"<key>"}}
  */
 
+import { t } from '../i18n';
+
 export interface DriveOpenState {
   action: 'open';
   fileId: string;
@@ -20,35 +22,35 @@ export type ParseResult ={ ok: true; state: DriveOpenState } | { ok: false; reas
 
 export function parseDriveState(raw: string | null): ParseResult {
   if (!raw) {
-    return { ok: false, reason: '網址沒有 state 參數' };
+    return { ok: false, reason: t('網址沒有 state 參數') };
   }
 
   let data: unknown;
   try {
     data = JSON.parse(raw);
   } catch {
-    return { ok: false, reason: 'state 參數不是有效的 JSON' };
+    return { ok: false, reason: t('state 參數不是有效的 JSON') };
   }
   if (!isRecord(data)) {
-    return { ok: false, reason: 'state 參數格式不正確' };
+    return { ok: false, reason: t('state 參數格式不正確') };
   }
 
   if (data.action !== 'open') {
     // action=create（Drive「新增」選單）由 parseDriveCreate 處理
-    return { ok: false, reason: `不支援的動作：${String(data.action)}` };
+    return { ok: false, reason: t('不支援的動作：{0}', String(data.action)) };
   }
 
   const ids = data.ids;
   if (!Array.isArray(ids) || ids.length === 0 || typeof ids[0] !== 'string' || ids[0] === '') {
-    return { ok: false, reason: 'state 參數沒有檔案 ID' };
+    return { ok: false, reason: t('state 參數沒有檔案 ID') };
   }
   if (ids.length > 1) {
-    return { ok: false, reason: '一次只能開啟一個檔案' };
+    return { ok: false, reason: t('一次只能開啟一個檔案') };
   }
   const fileId = ids[0];
   // Drive 的檔案 ID 只有英數字、`-`、`_`（和 /f/ 網址、parseDriveCreate 的檢查一致）；其他字元會被拼進網址
   if (!DRIVE_ID.test(fileId)) {
-    return { ok: false, reason: 'state 參數的檔案 ID 格式不正確' };
+    return { ok: false, reason: t('state 參數的檔案 ID 格式不正確') };
   }
 
   const userId = typeof data.userId === 'string' && data.userId !== '' ? data.userId : null;

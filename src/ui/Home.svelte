@@ -6,6 +6,7 @@
   開 vault 時一律顯示檔案樹＋空白歡迎畫面（/v/<vaultId>，2026-10-23 使用者決定），不自動打開上次的筆記。
 -->
 <script lang="ts">
+  import { t } from '../i18n';
   import { BookOpen, FileText, LogIn, ShieldCheck, Vault } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { beginRedirectSignIn, type Session } from '../auth/google';
@@ -15,6 +16,8 @@
   import { noteUrl, type VaultHint, vaultUrl } from './routes';
   import DrivePicker from './DrivePicker.svelte';
   import PendingDrafts from './PendingDrafts.svelte';
+  import LanguageSelect from './LanguageSelect.svelte';
+  import SponsorLink from './SponsorLink.svelte';
   import SignOut from './SignOut.svelte';
 
   let {
@@ -103,27 +106,30 @@
   <header class="brand">
     <img src="/icons/icon.svg" alt="" width="40" height="40" />
     <h1>MD-Editor</h1>
-    <p class="lead">在 Google 雲端硬碟上直接編輯 Obsidian 筆記</p>
+    <p class="lead">{t('在 Google 雲端硬碟上直接編輯 Obsidian 筆記')}</p>
     <!-- 使用說明（/help）：不用登入也能看，朋友第一次使用前先讀 -->
+    <div class="brand-links">
     <a class="help-link" href="/help" onclick={openHelp}>
-      <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" />使用說明
+      <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" />{t('使用說明')}
     </a>
+    <LanguageSelect />
+    <SponsorLink />
+    </div>
   </header>
 
   {#if invalidReason}
-    <p class="result" role="alert">這個網址無法開啟筆記：{invalidReason}。</p>
+    <p class="result" role="alert">{t('這個網址無法開啟筆記：{0}。', invalidReason)}</p>
   {/if}
   {#if signedOut}
     <p class="result" role="status">
-      ✓ 已登出，並清除這台電腦上的 MD-Editor 資料{signedOut === 'revoked' ? '，也撤銷了 Google 授權' : ''}。Google
-      帳號本身沒有登出；在別人的電腦上，請記得也登出 Google。
+      {t('✓ 已登出，並清除這台電腦上的 MD-Editor 資料{0}。Google 帳號本身沒有登出；在別人的電腦上，請記得也登出 Google。', signedOut === 'revoked' ? t('，也撤銷了 Google 授權') : '')}
     </p>
     {#if signedOut === 'unrevoked'}
       <!-- 登入已過期，Google 不接受撤銷：請使用者自己移除（重試也不會成功） -->
       <p class="result" role="alert">
-        Google 授權沒有撤銷成功（登入可能已過期）。請到
-        <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Google 帳戶的「第三方連結」</a>
-        移除 MD-Editor 的存取權。
+        {t('Google 授權沒有撤銷成功（登入可能已過期）。請到')}
+        <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">{t('Google 帳戶的「第三方連結」')}</a>
+        {t('移除 MD-Editor 的存取權。')}
       </p>
     {/if}
   {/if}
@@ -131,22 +137,22 @@
   {#if session}
     <section class="card" aria-labelledby="open-title">
       <div class="card-head">
-        <h2 id="open-title">開啟</h2>
-        {#if email}<span class="account" title="目前登入的 Google 帳號">{email}</span>{/if}
+        <h2 id="open-title">{t('開啟')}</h2>
+        {#if email}<span class="account" title={t('目前登入的 Google 帳號')}>{email}</span>{/if}
       </div>
       <div class="choices">
         <button type="button" class="choice" onclick={() => openPicker('vault')}>
           <Vault size={22} strokeWidth={1.75} aria-hidden="true" />
-          <span><strong>開啟 vault…</strong><small>選擇雲端硬碟上的 vault 根目錄，瀏覽整個 vault</small></span>
+          <span><strong>{t('開啟 vault…')}</strong><small>{t('選擇雲端硬碟上的 vault 根目錄，瀏覽整個 vault')}</small></span>
         </button>
         <button type="button" class="choice" onclick={() => openPicker('note')}>
           <FileText size={22} strokeWidth={1.75} aria-hidden="true" />
-          <span><strong>開啟筆記…</strong><small>選擇一篇 .md 筆記，會自動判斷所屬的 vault</small></span>
+          <span><strong>{t('開啟筆記…')}</strong><small>{t('選擇一篇 .md 筆記，會自動判斷所屬的 vault')}</small></span>
         </button>
       </div>
 
       {#if recentVaults.length > 0}
-        <h3>最近用過的 vault</h3>
+        <h3>{t('最近用過的 vault')}</h3>
         <ul class="recent">
           {#each recentVaults as vault (vault.id)}
             <li>
@@ -158,26 +164,25 @@
         </ul>
       {/if}
     </section>
-    <p class="note">也可以在 Google 雲端硬碟對 <code>.md</code> 檔按右鍵 →「開啟工具」→ MD-Editor。</p>
+    <p class="note">{t('也可以在 Google 雲端硬碟對')} <code>.md</code> {t('檔按右鍵 →「開啟工具」→ MD-Editor。')}</p>
   {:else}
     <section class="card">
       {#if authProblem && !authProblem.needsInteraction}
-        <p class="result" role="alert">登入失敗：{authProblem.error}。請再試一次；如果一直失敗，確認這個帳號已加入 OAuth 測試使用者。</p>
+        <p class="result" role="alert">{t('登入失敗：{0}。請再試一次；如果一直失敗，確認這個帳號已加入 OAuth 測試使用者。', authProblem.error)}</p>
       {/if}
-      <p>登入 Google 帳號後，可以直接選擇雲端硬碟上的 vault 或筆記來編輯。第一次登入也會讓 MD-Editor 出現在雲端硬碟的「開啟工具」選單。</p>
+      <p>{t('登入 Google 帳號後，可以直接選擇雲端硬碟上的 vault 或筆記來編輯。第一次登入也會讓 MD-Editor 出現在雲端硬碟的「開啟工具」選單。')}</p>
       <p class="first-time">
-        第一次使用？請先看<a href="/help#3-第一次使用" onclick={openHelp}>使用說明的「第一次使用」</a>：登入時會出現「Google
-        尚未驗證這個應用程式」的警告，照說明操作即可。
+        {t('第一次使用？請先看')}<a href="/help#3" onclick={openHelp}>{t('使用說明的「第一次使用」')}</a>{t('：登入時會出現「Google 尚未驗證這個應用程式」的警告，照說明操作即可。')}
       </p>
       <button type="button" class="primary" onclick={signInWithGoogle}>
-        <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />用 Google 帳號登入
+        <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />{t('用 Google 帳號登入')}
       </button>
       <!-- 第一次使用的人最擔心的事：會不會動到 vault（規格書 3.5 鐵則的白話版，只寫做得到的事） -->
       <div class="promise">
         <ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />
         <p>
-          MD-Editor 只會寫入你正在編輯的筆記、你要求建立的筆記或資料夾，以及你貼上的附件。不會碰 <code>.obsidian</code>
-          設定，也不會刪除、移動或重新命名任何檔案；App 自己的設定只存在這個瀏覽器。
+          {t('MD-Editor 只會寫入你正在編輯的筆記、你要求建立的筆記或資料夾，以及你貼上的附件。不會碰')} <code>.obsidian</code>
+          {t('設定，也不會刪除、移動或重新命名任何檔案；App 自己的設定只存在這個瀏覽器。')}
         </p>
       </div>
     </section>
@@ -187,12 +192,12 @@
 
   <!-- 這台電腦的設定：公用電腦模式和登出清除放在一起（都和「在別人的電腦上用」有關） -->
   <section class="card device" aria-labelledby="device-title">
-    <h2 id="device-title">這台電腦</h2>
+    <h2 id="device-title">{t('這台電腦')}</h2>
     <label class="public">
       <input type="checkbox" bind:checked={publicComputer} onchange={() => setPublicComputer(publicComputer)} />
       <span>
-        <strong>這是公用電腦</strong>
-        <small>筆記內容、索引、操作記錄和最近用過的 vault 都不留在這台電腦，關掉分頁就清除；還沒上傳的修改會暫存到上傳為止</small>
+        <strong>{t('這是公用電腦')}</strong>
+        <small>{t('筆記內容、索引、操作記錄和最近用過的 vault 都不留在這台電腦，關掉分頁就清除；還沒上傳的修改會暫存到上傳為止')}</small>
       </span>
     </label>
     {#if !signedOut}
@@ -238,13 +243,21 @@
     color: var(--text-muted);
   }
 
+  /* 品牌下方一列：使用說明、介面語言、贊助；手機放不下時換行 */
+  .brand-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 0.5rem;
+  }
+
   /* 使用說明：品牌下方的次要連結（不搶「登入」與「開啟」的主角） */
   .help-link {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     min-height: 36px;
-    margin-top: 0.25rem;
     padding: 4px 12px;
     border: 1px solid var(--background-modifier-border);
     border-radius: 1em;
