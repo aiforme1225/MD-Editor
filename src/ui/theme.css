@@ -1,0 +1,210 @@
+/*
+ * 主題變數（規格書 F-THEME-2～4），設計系統的說明見 DESIGN.md。
+ * 灰階沿用 Obsidian 預設主題的中性色；強調色深青是 MD-Editor 自己的識別（2026-10-21 定案）。
+ */
+:root {
+  color-scheme: light dark;
+
+  --font-interface: system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'Microsoft JhengHei',
+    'PingFang TC', sans-serif;
+  --font-monospace: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --background-primary: #ffffff;
+  --background-secondary: #f6f6f6;
+  --background-modifier-border: #e0e0e0;
+  --text-normal: #222222;
+  --text-muted: #5c5c5c;
+  --text-selection: rgb(15 118 110 / 0.16);
+  --background-modifier-hover: rgb(0 0 0 / 0.06);
+  /* 螢光標記（比照 Obsidian 預設主題的黃色螢光筆） */
+  --text-highlight-bg: rgb(255 208 0 / 0.4);
+  --text-faint: #8a8a8a;
+  /* 強調色：深青（2026-10-21 使用者從三個候選中選定）。只用在選取、焦點、連結、主要動作（DESIGN.md） */
+  --interactive-accent: #0f766e;
+  --interactive-accent-hover: #115e59;
+  /* 強調色底上的文字 */
+  --text-on-accent: #ffffff;
+  --text-accent: #0f766e;
+  --tag-background: rgb(15 118 110 / 0.1);
+  --code-background: #f4f4f4;
+  /* 程式碼上色 */
+  --code-keyword: #a626a4;
+  --code-string: #50a14f;
+  --code-number: #986801;
+  --code-comment: #8a8a8a;
+  --code-function: #4078f2;
+  --code-type: #c18401;
+  /* Callout（比照 Obsidian 預設主題的色系） */
+  --callout-blue: #086ddd;
+  --callout-blue-bg: rgb(8 109 221 / 0.08);
+  --callout-cyan: #00a5a8;
+  --callout-cyan-bg: rgb(0 165 168 / 0.08);
+  --callout-green: #08a04a;
+  --callout-green-bg: rgb(8 160 74 / 0.08);
+  --callout-orange: #d97706;
+  --callout-orange-bg: rgb(217 119 6 / 0.08);
+  --callout-red: #dc2626;
+  --callout-red-bg: rgb(220 38 38 / 0.08);
+  --callout-purple: #7c3aed;
+  --callout-purple-bg: rgb(124 58 237 / 0.08);
+  --callout-gray: #6b7280;
+  --callout-gray-bg: rgb(107 114 128 / 0.08);
+  /* 狀態語意色：只用在存檔與安全狀態（DESIGN.md「狀態色專用」規則） */
+  --status-warning: #a15c07;
+  --status-danger: #b42318;
+  /* 衝突對話框的兩個版本（屬於衝突流程，可用狀態語意色系；一律搭配文字標示，不只靠顏色） */
+  --diff-mine-bg: rgb(161 92 7 / 0.1);
+  --diff-theirs-bg: rgb(30 96 180 / 0.1);
+  --diff-mine-bar: rgb(161 92 7 / 0.55);
+  --diff-theirs-bar: rgb(30 96 180 / 0.55);
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.18);
+  /* 遮罩：對話框（scrim）蓋住後面的頁面；快速切換、命令面板用較淡的（scrim-light），後面的內容還看得到 */
+  --scrim: rgb(0 0 0 / 0.35);
+  --scrim-light: rgb(0 0 0 / 0.2);
+}
+
+/* 深色：跟隨作業系統（沒有手動指定淺色時），或手動指定深色（F-THEME-2）。兩段內容相同，修改時要一起改 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --background-primary: #1e1e1e;
+    --background-secondary: #262626;
+    --background-modifier-border: #363636;
+    --text-normal: #dadada;
+    --text-muted: #a3a3a3;
+    --text-selection: rgb(76 197 182 / 0.24);
+    --background-modifier-hover: rgb(255 255 255 / 0.08);
+    --text-highlight-bg: rgb(255 208 0 / 0.3);
+    --text-faint: #6e6e6e;
+    --interactive-accent: #2fb5a5;
+    --interactive-accent-hover: #4cc5b6;
+    --text-on-accent: #0b1f1d;
+    --text-accent: #4cc5b6;
+    --tag-background: rgb(76 197 182 / 0.14);
+    --code-background: #2a2a2a;
+    --code-keyword: #c678dd;
+    --code-string: #98c379;
+    --code-number: #d19a66;
+    --code-comment: #7f848e;
+    --code-function: #61afef;
+    --code-type: #e5c07b;
+    --callout-blue: #4a9eff;
+    --callout-blue-bg: rgb(74 158 255 / 0.1);
+    --callout-cyan: #2ec4c7;
+    --callout-cyan-bg: rgb(46 196 199 / 0.1);
+    --callout-green: #3dbe73;
+    --callout-green-bg: rgb(61 190 115 / 0.1);
+    --callout-orange: #f0a23b;
+    --callout-orange-bg: rgb(240 162 59 / 0.1);
+    --callout-red: #f26b6b;
+    --callout-red-bg: rgb(242 107 107 / 0.1);
+    --callout-purple: #a685ff;
+    --callout-purple-bg: rgb(166 133 255 / 0.1);
+    --callout-gray: #9ca3af;
+    --callout-gray-bg: rgb(156 163 175 / 0.1);
+    --status-warning: #f0b44c;
+    --status-danger: #f97066;
+    --diff-mine-bg: rgb(240 180 76 / 0.14);
+    --diff-theirs-bg: rgb(110 160 240 / 0.16);
+    --diff-mine-bar: rgb(240 180 76 / 0.7);
+    --diff-theirs-bar: rgb(110 160 240 / 0.7);
+    --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.5);
+    --scrim: rgb(0 0 0 / 0.55);
+    --scrim-light: rgb(0 0 0 / 0.35);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background-primary: #1e1e1e;
+  --background-secondary: #262626;
+  --background-modifier-border: #363636;
+  --text-normal: #dadada;
+  --text-muted: #a3a3a3;
+  --text-selection: rgb(76 197 182 / 0.24);
+  --background-modifier-hover: rgb(255 255 255 / 0.08);
+  --text-highlight-bg: rgb(255 208 0 / 0.3);
+  --text-faint: #6e6e6e;
+  --interactive-accent: #2fb5a5;
+  --interactive-accent-hover: #4cc5b6;
+  --text-on-accent: #0b1f1d;
+  --text-accent: #4cc5b6;
+  --tag-background: rgb(76 197 182 / 0.14);
+  --code-background: #2a2a2a;
+  --code-keyword: #c678dd;
+  --code-string: #98c379;
+  --code-number: #d19a66;
+  --code-comment: #7f848e;
+  --code-function: #61afef;
+  --code-type: #e5c07b;
+  --callout-blue: #4a9eff;
+  --callout-blue-bg: rgb(74 158 255 / 0.1);
+  --callout-cyan: #2ec4c7;
+  --callout-cyan-bg: rgb(46 196 199 / 0.1);
+  --callout-green: #3dbe73;
+  --callout-green-bg: rgb(61 190 115 / 0.1);
+  --callout-orange: #f0a23b;
+  --callout-orange-bg: rgb(240 162 59 / 0.1);
+  --callout-red: #f26b6b;
+  --callout-red-bg: rgb(242 107 107 / 0.1);
+  --callout-purple: #a685ff;
+  --callout-purple-bg: rgb(166 133 255 / 0.1);
+  --callout-gray: #9ca3af;
+  --callout-gray-bg: rgb(156 163 175 / 0.1);
+  --status-warning: #f0b44c;
+  --status-danger: #f97066;
+  --diff-mine-bg: rgb(240 180 76 / 0.14);
+  --diff-theirs-bg: rgb(110 160 240 / 0.16);
+  --diff-mine-bar: rgb(240 180 76 / 0.7);
+  --diff-theirs-bar: rgb(110 160 240 / 0.7);
+  --shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.5);
+  --scrim: rgb(0 0 0 / 0.55);
+  --scrim-light: rgb(0 0 0 / 0.35);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-family: var(--font-interface);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+::selection {
+  background: var(--text-selection);
+}
+
+#app {
+  height: 100%;
+}
+
+/* 只給螢幕閱讀器的文字（畫面上看不到，但會被朗讀） */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 鍵盤焦點框：全站統一 2px 深青（DESIGN.md）；元件可以再調整位移（例如捲動清單裡的列改成往內畫，免得被裁掉） */
+:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}

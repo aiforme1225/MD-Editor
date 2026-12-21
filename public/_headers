@@ -1,0 +1,13 @@
+# 安全標頭（規格書 N-SEC-4、N-SEC-9、附錄 B）。2026-11-02 安全性審查後補上：
+# - frame-ancestors 'none'＋X-Frame-Options: DENY：不能被別的網頁內嵌（防點擊劫持）
+# - object-src 'none'、base-uri 'none'、form-action 'none'：就算 HTML 混進畫面，也不能載入外掛、改掉載入位置或把資料送出去
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com https://apis.google.com; connect-src 'self' https://www.googleapis.com https://content.googleapis.com https://accounts.google.com https://oauth2.googleapis.com; img-src 'self' blob: data: https:; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Service Worker 本身不能被快取，否則改版後瀏覽器拿不到新的 sw.js
+/sw.js
+  Cache-Control: no-cache

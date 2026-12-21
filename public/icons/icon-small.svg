@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- 16、32 px 用：標誌放大、留白較少，縮小後仍看得清楚 -->
+  <rect width="256" height="256" rx="48" fill="#0f766e"/>
+  <path transform="translate(-22 42.7) scale(1.3333)" fill="#ffffff"
+        d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z"/>
+</svg>

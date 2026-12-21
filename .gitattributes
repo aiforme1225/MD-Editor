@@ -1,0 +1,3 @@
+# 測試用 Vault 的檔案必須逐位元組保持原樣（CRLF、BOM、行尾空白都是測試內容），
+# 不論本機的 core.autocrlf 怎麼設定，git 都不做任何換行轉換。
+tests/fixtures/** -text

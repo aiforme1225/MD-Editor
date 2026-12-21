@@ -1,0 +1,35 @@
+desktop.ini
+*.tmp
+~$*
+.env
+.env.*
+!.env.example
+*.key
+credentials.*
+
+# Node／Vite
+node_modules/
+dist/
+*.local
+
+# 測試輸出
+coverage/
+playwright-report/
+test-results/
+
+# 系統檔
+.DS_Store
+Thumbs.db
+
+# Impeccable（設計技能）執行時的暫存，不進 git
+**/.impeccable/hook.cache.json
+.impeccable/live/
+.impeccable/history/
+.impeccable/config.local.json
+# impeccable 官方安裝／更新程式會放進來的引擎程式（約 21MB、分平台），不進 git
+.claude/skills/impeccable/scripts/bin/
+# Claude Code 個人設定；impeccable 官方安裝程式會把 hook 寫在這裡，避免和 settings.json 重複
+.claude/settings.local.json
+
+# 發布用的資料夾，不併入這個 repo
+release/
