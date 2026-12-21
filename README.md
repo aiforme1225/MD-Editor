@@ -72,6 +72,10 @@ npm run dev                  # http://localhost:5173
 
 程式註解中的 `S-1`、`F-ED-11`、`N-SEC-4` 這類代號是內部規格的編號：`S` 是 vault 安全規則、`F` 是功能、`N` 是非功能需求。安全規則的內容可以看 `tests/safety/rules.test.ts`。
 
+## 贊助
+
+如果 MD-Editor 對你有幫助，歡迎[請我喝杯咖啡](https://portaly.cc/aiforme1225/support)（[Ko-fi](https://ko-fi.com/aiforme1225)）。
+
 ## 授權
 
 [MIT License](LICENSE)。本軟體依「現狀」提供，不負任何擔保責任，使用前請自行備份。
